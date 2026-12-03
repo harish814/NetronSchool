@@ -11,6 +11,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "students")
@@ -56,6 +58,9 @@ public class Student {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StudentStatus status = StudentStatus.ACTIVE;
+
+    @ManyToMany(mappedBy = "students")
+    private Set<Class> classes = new HashSet<>();
 
     public enum StudentStatus {
         ACTIVE, INACTIVE, GRADUATED, TRANSFERRED
