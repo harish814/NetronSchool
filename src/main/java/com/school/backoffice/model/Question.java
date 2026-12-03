@@ -17,7 +17,8 @@ import java.util.Set;
     @Index(name = "idx_question_difficulty", columnList = "difficulty"),
     @Index(name = "idx_question_type", columnList = "type"),
     @Index(name = "idx_question_status", columnList = "status"),
-    @Index(name = "idx_question_created_by", columnList = "createdBy")
+    @Index(name = "idx_question_created_by", columnList = "createdBy"),
+    @Index(name = "idx_question_grade_level", columnList = "gradeLevel")
 })
 @Data
 @Builder
@@ -97,6 +98,7 @@ public class Question {
     private Set<String> tags = new HashSet<>();
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private Set<QuestionAttachment> attachments = new HashSet<>();
 
     @Column(name = "version", nullable = false)
@@ -139,9 +141,35 @@ public class Question {
     @Column(name = "deleted_by")
     private Long deletedBy;
 
+    // Kindergarten-specific fields
+    @Column(name = "grade_level")
+    private Integer gradeLevel; // -1 for kindergarten, 0 for pre-K, 1+ for grades
+
+    @Column(name = "is_image_based")
+    @Builder.Default
+    private Boolean isImageBased = false;
+
+    @Column(name = "image_instruction", columnDefinition = "TEXT")
+    private String imageInstruction; // e.g., "Sketch the diagram", "Match the following diagrams"
+
+    @Column(name = "answer_image_url", length = 500)
+    private String answerImageUrl; // Reference image for answer key
+
+    @Column(name = "canvas_width")
+    private Integer canvasWidth = 800; // For drawing questions
+
+    @Column(name = "canvas_height")
+    private Integer canvasHeight = 600;
+
+    @Column(name = "background_image_url", length = 500)
+    private String backgroundImageUrl; // Background image for tracing/drawing
+
     public enum QuestionType {
         MULTIPLE_CHOICE, MULTIPLE_RESPONSE, TRUE_FALSE, FILL_IN_BLANK,
-        SHORT_ANSWER, ESSAY, MATCHING, ORDERING, DRAG_DROP, CODING
+        SHORT_ANSWER, ESSAY, MATCHING, ORDERING, DRAG_DROP, CODING,
+        // Kindergarten-specific types
+        IMAGE_MATCHING, DIAGRAM_SKETCH, IMAGE_LABELING, PICTURE_SEQUENCING,
+        COLORING, TRACING, SPOT_THE_DIFFERENCE, PATTERN_COMPLETION
     }
 
     public enum DifficultyLevel {
@@ -154,5 +182,18 @@ public class Question {
 
     public enum QuestionStatus {
         DRAFT, UNDER_REVIEW, APPROVED, REJECTED, ARCHIVED
+    }
+
+    // Helper methods for kindergarten questions
+    public boolean isKindergartenQuestion() {
+        return gradeLevel != null && gradeLevel <= 0;
+    }
+
+    public boolean isDrawingQuestion() {
+        return type == QuestionType.DIAGRAM_SKETCH || type == QuestionType.COLORING || type == QuestionType.TRACING;
+    }
+
+    public boolean isImageMatchingQuestion() {
+        return type == QuestionType.IMAGE_MATCHING || type == QuestionType.PICTURE_SEQUENCING;
     }
 }

@@ -5,7 +5,7 @@ import com.school.backoffice.model.User;
 import com.school.backoffice.repository.QuestionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
- lombok.RequiredArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -52,10 +52,10 @@ public class QuestionService {
     public Page<Question> searchQuestions(String subject, Question.QuestionStatus status, String topic,
                                           Question.DifficultyLevel difficulty, Question.QuestionType type,
                                           Set<String> tags, Double minMarks, Double maxMarks,
-                                          String searchText, Pageable pageable) {
+                                          String searchText, Integer gradeLevel, Boolean isImageBased, Pageable pageable) {
         return questionRepository.findQuestionsForPaperGeneration(subject, status, topic, difficulty, type,
                 tags != null && !tags.isEmpty() ? tags.iterator().next() : null,
-                minMarks, maxMarks, searchText, pageable);
+                minMarks, maxMarks, gradeLevel, isImageBased, searchText, pageable);
     }
 
     @CacheEvict(value = "questions", key = "#id")
@@ -77,6 +77,13 @@ public class QuestionService {
         question.setExplanation(questionDetails.getExplanation());
         question.setHint(questionDetails.getHint());
         question.setTags(questionDetails.getTags());
+        question.setGradeLevel(questionDetails.getGradeLevel());
+        question.setIsImageBased(questionDetails.getIsImageBased());
+        question.setImageInstruction(questionDetails.getImageInstruction());
+        question.setAnswerImageUrl(questionDetails.getAnswerImageUrl());
+        question.setCanvasWidth(questionDetails.getCanvasWidth());
+        question.setCanvasHeight(questionDetails.getCanvasHeight());
+        question.setBackgroundImageUrl(questionDetails.getBackgroundImageUrl());
         question.setVersion(question.getVersion() + 1);
         question.setUpdatedAt(LocalDateTime.now());
         
@@ -123,7 +130,7 @@ public class QuestionService {
                                                           String topic, Question.DifficultyLevel difficulty,
                                                           Question.QuestionType type, int limit) {
         return questionRepository.findQuestionsForPaperGeneration(subject, status, topic, difficulty, type,
-                null, null, null, null, Pageable.ofSize(limit)).getContent();
+                null, null, null, null, null, null, Pageable.ofSize(limit)).getContent();
     }
 
     public void incrementUsageCount(Long questionId) {
@@ -151,6 +158,13 @@ public class QuestionService {
         clone.setExplanation(question.getExplanation());
         clone.setHint(question.getHint());
         clone.setTags(new HashSet<>(question.getTags()));
+        clone.setGradeLevel(question.getGradeLevel());
+        clone.setIsImageBased(question.getIsImageBased());
+        clone.setImageInstruction(question.getImageInstruction());
+        clone.setAnswerImageUrl(question.getAnswerImageUrl());
+        clone.setCanvasWidth(question.getCanvasWidth());
+        clone.setCanvasHeight(question.getCanvasHeight());
+        clone.setBackgroundImageUrl(question.getBackgroundImageUrl());
         clone.setVersion(question.getVersion());
         clone.setIsActive(question.getIsActive());
         clone.setUsageCount(question.getUsageCount());

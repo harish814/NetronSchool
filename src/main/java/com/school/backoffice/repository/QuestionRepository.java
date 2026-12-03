@@ -28,6 +28,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
            "AND (:tags IS NULL OR :tags MEMBER OF q.tags) " +
            "AND (:minMarks IS NULL OR q.marks >= :minMarks) " +
            "AND (:maxMarks IS NULL OR q.marks <= :maxMarks) " +
+           "AND (:gradeLevel IS NULL OR q.gradeLevel = :gradeLevel) " +
+           "AND (:isImageBased IS NULL OR q.isImageBased = :isImageBased) " +
            "AND (:searchText IS NULL OR LOWER(q.questionText) LIKE LOWER(CONCAT('%', :searchText, '%'))) " +
            "ORDER BY q.usageCount ASC, q.createdAt DESC")
     Page<Question> findQuestionsForPaperGeneration(
@@ -39,6 +41,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             @Param("tags") String tags,
             @Param("minMarks") Double minMarks,
             @Param("maxMarks") Double maxMarks,
+            @Param("gradeLevel") Integer gradeLevel,
+            @Param("isImageBased") Boolean isImageBased,
             @Param("searchText") String searchText,
             Pageable pageable);
 
@@ -59,4 +63,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     @Query("SELECT q FROM Question q WHERE q.subject = :subject AND q.status = :status AND q.isActive = true " +
            "ORDER BY q.usageCount ASC")
     List<Question> findLeastUsedQuestions(@Param("subject") String subject, @Param("status") Question.QuestionStatus status);
+    
+    // Kindergarten-specific queries
+    List<Question> findByGradeLevelLessThanEqualAndStatusAndIsActiveTrue(int gradeLevel, Question.QuestionStatus status);
+    
+    List<Question> findByIsImageBasedTrueAndSubject(String subject);
 }

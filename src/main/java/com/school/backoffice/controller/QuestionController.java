@@ -1,9 +1,11 @@
 package com.school.backoffice.controller;
 
 import com.school.backoffice.model.Question;
+import com.school.backoffice.model.QuestionAttachment;
 import com.school.backoffice.model.User;
 import com.school.backoffice.security.CurrentUser;
 import com.school.backoffice.service.QuestionService;
+import com.school.backoffice.service.QuestionAttachmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,7 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 
@@ -25,6 +29,7 @@ import java.util.Set;
 @CrossOrigin(origins = "*")
 public class QuestionController {
     private final QuestionService questionService;
+    private final QuestionAttachmentService attachmentService;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
@@ -67,8 +72,10 @@ public class QuestionController {
             @RequestParam(required = false) Double minMarks,
             @RequestParam(required = false) Double maxMarks,
             @RequestParam(required = false) String searchText,
+            @RequestParam(required = false) Integer gradeLevel,
+            @RequestParam(required = false) Boolean isImageBased,
             @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(questionService.searchQuestions(subject, status, topic, difficulty, type, tags, minMarks, maxMarks, searchText, pageable));
+        return ResponseEntity.ok(questionService.searchQuestions(subject, status, topic, difficulty, type, tags, minMarks, maxMarks, searchText, gradeLevel, isImageBased, pageable));
     }
 
     @PutMapping("/{id}")
@@ -109,5 +116,63 @@ public class QuestionController {
             @RequestParam(required = false) Question.QuestionType type,
             @RequestParam(defaultValue = "50") int limit) {
         return ResponseEntity.ok(questionService.getQuestionsForPaperGeneration(subject, status, topic, difficulty, type, limit));
+    }
+
+    // Image/Attachment endpoints for kindergarten questions
+    @PostMapping("/{questionId}/attachments")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<QuestionAttachment> uploadAttachment(
+            @PathVariable Long questionId,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) String altText,
+            @RequestParam(defaultValue = "false") Boolean isMainImage,
+            @RequestParam(defaultValue = "0") Integer displayOrder,
+            @CurrentUser User currentUser) throws IOException {
+        QuestionAttachment attachment = attachmentService.uploadAttachment(questionId, file, altText, isMainImage, displayOrder, currentUser);
+        return new ResponseEntity<>(attachment, HttpStatus.CREATED);
+    }
+
+    @PostMapping("/{questionId}/attachments/multiple")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<List<QuestionAttachment>> uploadMultipleAttachments(
+            @PathVariable Long questionId,
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam(required = false) List<String> altTexts,
+            @CurrentUser User currentUser) throws IOException {
+        List<QuestionAttachment> attachments = attachmentService.uploadMultipleAttachments(questionId, files, altTexts, currentUser);
+        return new ResponseEntity<>(attachments, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{questionId}/attachments")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STAFF')")
+    public ResponseEntity<List<QuestionAttachment>> getAttachments(@PathVariable Long questionId) {
+        return ResponseEntity.ok(attachmentService.getAttachmentsByQuestion(questionId));
+    }
+
+    @DeleteMapping("/{questionId}/attachments/{attachmentId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<Void> deleteAttachment(@PathVariable Long questionId, @PathVariable Long attachmentId, @CurrentUser User currentUser) {
+        attachmentService.deleteAttachment(questionId, attachmentId, currentUser);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{questionId}/attachments/{attachmentId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<QuestionAttachment> updateAttachment(
+            @PathVariable Long questionId,
+            @PathVariable Long attachmentId,
+            @RequestParam(required = false) String altText,
+            @RequestParam(required = false) Boolean isMainImage,
+            @RequestParam(required = false) Integer displayOrder,
+            @CurrentUser User currentUser) {
+        QuestionAttachment updated = attachmentService.updateAttachment(questionId, attachmentId, altText, isMainImage, displayOrder, currentUser);
+        return ResponseEntity.ok(updated);
+    }
+
+    @PostMapping("/{questionId}/attachments/reorder")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<Void> reorderAttachments(@PathVariable Long questionId, @RequestBody List<Long> attachmentIdsInOrder, @CurrentUser User currentUser) {
+        attachmentService.reorderAttachments(questionId, attachmentIdsInOrder, currentUser);
+        return ResponseEntity.ok().build();
     }
 }

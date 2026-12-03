@@ -6,7 +6,10 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 @Entity
-@Table(name = "question_attachments")
+@Table(name = "question_attachments", indexes = {
+    @Index(name = "idx_attachment_question", columnList = "question_id"),
+    @Index(name = "idx_attachment_type", columnList = "type")
+})
 @Data
 @Builder
 @NoArgsConstructor
@@ -37,11 +40,36 @@ public class QuestionAttachment {
     @Column(name = "display_order")
     private Integer displayOrder = 0;
 
+    @Column(name = "is_main_image")
+    @Builder.Default
+    private Boolean isMainImage = false;
+
+    @Column(name = "alt_text", length = 500)
+    private String altText; // Accessibility description
+
+    @Column(name = "width")
+    private Integer width;
+
+    @Column(name = "height")
+    private Integer height;
+
+    @Column(name = "thumbnail_url", length = 500)
+    private String thumbnailUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;
 
     public enum AttachmentType {
         IMAGE, AUDIO, VIDEO, DOCUMENT, CODE, DIAGRAM, OTHER
+    }
+
+    public boolean isImage() {
+        return type == AttachmentType.IMAGE || 
+               (mimeType != null && mimeType.startsWith("image/"));
+    }
+
+    public String getThumbnailOrOriginal() {
+        return thumbnailUrl != null ? thumbnailUrl : fileUrl;
     }
 }
