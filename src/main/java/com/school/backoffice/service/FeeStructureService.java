@@ -114,9 +114,10 @@ public class FeeStructureService {
 
     public void reorderComponents(Long structureId, List<Long> componentIdsInOrder, User currentUser) {
         for (int i = 0; i < componentIdsInOrder.size(); i++) {
+            final int displayOrder = i; // Create effectively final variable for lambda
             FeeComponent component = componentRepository.findById(componentIdsInOrder.get(i))
-                    .orElseThrow(() -> new EntityNotFoundException("Fee component not found with id: " + componentIdsInOrder.get(i)));
-            component.setDisplayOrder(i);
+                    .orElseThrow(() -> new EntityNotFoundException("Fee component not found with id: " + componentIdsInOrder.get(displayOrder)));
+            component.setDisplayOrder(displayOrder);
             componentRepository.save(component);
         }
         auditService.logAction(currentUser.getId(), "REORDER_COMPONENTS", "FeeStructure", structureId, null, componentIdsInOrder);
