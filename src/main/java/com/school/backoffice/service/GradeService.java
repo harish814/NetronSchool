@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +46,7 @@ public class GradeService {
         grade.setStudent(student);
         grade.setClazz(clazz);
         grade.setGradedDate(LocalDate.now());
-        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage().doubleValue()));
+        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage()));
         
         return gradeRepository.save(grade);
     }
@@ -101,7 +102,7 @@ public class GradeService {
         grade.setScore(gradeDetails.getScore());
         grade.setMaxScore(gradeDetails.getMaxScore());
         grade.setType(gradeDetails.getType());
-        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage().doubleValue()));
+        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage()));
         
         return gradeRepository.save(grade);
     }
@@ -127,20 +128,21 @@ public class GradeService {
         return gradeRepository.getClassAverageByType(clazz, type);
     }
 
-    private String calculateLetterGrade(Double percentage) {
+    private String calculateLetterGrade(BigDecimal percentage) {
         if (percentage == null) return "N/A";
-        if (percentage >= 97) return "A+";
-        if (percentage >= 93) return "A";
-        if (percentage >= 90) return "A-";
-        if (percentage >= 87) return "B+";
-        if (percentage >= 83) return "B";
-        if (percentage >= 80) return "B-";
-        if (percentage >= 77) return "C+";
-        if (percentage >= 73) return "C";
-        if (percentage >= 70) return "C-";
-        if (percentage >= 67) return "D+";
-        if (percentage >= 63) return "D";
-        if (percentage >= 60) return "D-";
+        double percentageValue = percentage.doubleValue();
+        if (percentageValue >= 97) return "A+";
+        if (percentageValue >= 93) return "A";
+        if (percentageValue >= 90) return "A-";
+        if (percentageValue >= 87) return "B+";
+        if (percentageValue >= 83) return "B";
+        if (percentageValue >= 80) return "B-";
+        if (percentageValue >= 77) return "C+";
+        if (percentageValue >= 73) return "C";
+        if (percentageValue >= 70) return "C-";
+        if (percentageValue >= 67) return "D+";
+        if (percentageValue >= 63) return "D";
+        if (percentageValue >= 60) return "D-";
         return "F";
     }
 }
