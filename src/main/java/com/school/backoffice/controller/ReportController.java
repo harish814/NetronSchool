@@ -169,7 +169,7 @@ public class ReportController {
 
         List<Enrollment> enrollments = enrollmentRepository.findByClazz(clazz);
         List<Grade> grades = gradeRepository.findByClass(clazz);
-        List<Attendance> attendanceRecords = attendanceRepository.findByClass(clazz);
+        List<Attendance> attendanceRecords = attendanceRepository.findByClazz(clazz);
 
         long enrolledStudents = enrollments.stream()
                 .filter(e -> e.getStatus() == Enrollment.EnrollmentStatus.ENROLLED)
@@ -298,7 +298,7 @@ public class ReportController {
         if (classId != null) {
             Class clazz = classRepository.findById(classId)
                     .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-            records = attendanceRepository.findByClassAndDateBetween(clazz, start, end);
+            records = attendanceRepository.findByClassAndDateBe(clazz, start, end);
         } else {
             // This would need a custom query for all classes
             records = new ArrayList<>();
