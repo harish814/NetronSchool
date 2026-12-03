@@ -48,14 +48,12 @@ public class FeeInvoiceService {
             throw new IllegalStateException("No active fee structure found for student");
         }
         
-        // Use the most specific structure (class-level > grade-level > general)
         FeeStructure structure = structures.get(0);
         
         return generateInvoiceFromStructure(student, structure, academicYear, currentUser);
     }
 
     public FeeInvoice generateInvoiceFromStructure(Student student, FeeStructure structure, String academicYear, User currentUser) {
-        // Check if invoice already exists
         Optional<FeeInvoice> existing = invoiceRepository.findByStudentAndAcademicYearAndStructure(student, academicYear, structure);
         if (existing.isPresent()) {
             throw new IllegalStateException("Invoice already exists for this student and structure");
@@ -76,7 +74,6 @@ public class FeeInvoiceService {
                 .generatedBy(currentUser)
                 .build();
         
-        // Create invoice items from structure components
         BigDecimal subtotal = BigDecimal.ZERO;
         for (FeeComponent component : structure.getComponents()) {
             FeeInvoiceItem item = FeeInvoiceItem.builder()
@@ -99,7 +96,6 @@ public class FeeInvoiceService {
         invoice.setTotalAmount(subtotal);
         invoice.setBalanceAmount(subtotal);
         
-        // Apply concessions
         applyConcessions(invoice, student);
         
         FeeInvoice saved = invoiceRepository.save(invoice);
@@ -123,7 +119,6 @@ public class FeeInvoiceService {
                 FeeInvoice invoice = generateInvoiceForStudent(student.getId(), academicYear, currentUser);
                 generated.add(invoice);
             } catch (Exception e) {
-                // Log error but continue with other students
                 auditService.logAction(currentUser.getId(), "BULK_GENERATE_FAILED", "FeeInvoice", student.getId(), null, e.getMessage());
             }
         }
@@ -190,7 +185,6 @@ public class FeeInvoiceService {
         invoice.setPaidAmount(paidTotal);
         invoice.setBalanceAmount(invoice.getTotalAmount().subtract(paidTotal));
         
-        // Update status based on payment
         if (invoice.getBalanceAmount().compareTo(BigDecimal.ZERO) <= 0) {
             invoice.setStatus(FeeInvoice.InvoiceStatus.PAID);
         } else if (paidTotal.compareTo(BigDecimal.ZERO) > 0) {
@@ -232,7 +226,6 @@ public class FeeInvoiceService {
                 BigDecimal concessionAmt = BigDecimal.ZERO;
                 
                 if (concession.getInvoice() == null || concession.getInvoice().getId().equals(invoice.getId())) {
-                    // Apply to applicable items
                     for (FeeInvoiceItem item : invoice.getItems()) {
                         if (isComponentApplicable(concession, item.getComponentType())) {
                             concessionAmt = concessionAmt.add(concession.calculateConcession(item.getLineTotal()));
@@ -253,9 +246,8 @@ public class FeeInvoiceService {
 
     private boolean isComponentApplicable(FeeConcession concession, FeeComponent.FeeComponentType componentType) {
         if (concession.getApplicableComponents() == null || concession.getApplicableComponents().isEmpty()) {
-            return true; // Applies to all components
+            return true;
         }
-        // Parse JSON array and check
         try {
             List<String> components = new com.fasterxml.jackson.databind.ObjectMapper()
                     .readValue(concession.getApplicableComponents(), List.class);
@@ -266,7 +258,6 @@ public class FeeInvoiceService {
     }
 
     private BigDecimal calculateLateFee(FeeInvoice invoice) {
-        // Calculate based on structure components' late fee settings
         BigDecimal totalLateFee = BigDecimal.ZERO;
         
         for (FeeInvoiceItem item : invoice.getItems()) {
@@ -287,7 +278,6 @@ public class FeeInvoiceService {
     }
 
     private LocalDate calculateDueDate(FeeStructure structure) {
-        // Default to 15 days from now, or use component due dates
         return LocalDate.now().plusDays(15);
     }
 
@@ -308,7 +298,6 @@ public class FeeInvoiceService {
         return String.format("%s-%08d", prefix, count);
     }
 
-    // Add this method to FeeInvoiceService class
     public Optional<FeeInvoice> findByStudentAndAcademicYearAndStructure(Student student, String academicYear, FeeStructure structure) {
         return invoiceRepository.findByStudentAndAcademicYearAndStructure(student, academicYear, structure);
     }

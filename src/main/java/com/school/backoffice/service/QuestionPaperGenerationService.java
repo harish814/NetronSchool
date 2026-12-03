@@ -51,7 +51,6 @@ public class QuestionPaperGenerationService {
             paper.setStatus(QuestionPaper.PaperStatus.DRAFT);
             paper = paperRepository.save(paper);
             
-            // Add sections and questions based on rule
             populatePaperFromRule(paper, rule, parameters);
             
             paper = paperRepository.save(paper);
@@ -101,12 +100,10 @@ public class QuestionPaperGenerationService {
         try {
             long startTime = System.currentTimeMillis();
             
-            // Clone template and replace questions based on rule
             QuestionPaper paper = paperService.clonePaper(templateId, currentUser);
             paper.setTitle(generated.getTitle());
             paper.setStatus(QuestionPaper.PaperStatus.DRAFT);
             
-            // Replace questions in each section based on rule
             replaceQuestionsInPaper(paper, rule);
             
             paper = paperRepository.save(paper);
@@ -151,13 +148,10 @@ public class QuestionPaperGenerationService {
         int totalQuestions = rule.getTotalQuestions() != null ? rule.getTotalQuestions() : 50;
         double totalMarks = rule.getTotalMarks() != null ? rule.getTotalMarks() : totalQuestions * 1.0;
         
-        // Create sections based on topic distribution
         Map<String, Integer> topicDist = rule.getTopicDistribution();
         if (topicDist.isEmpty()) {
-            // Single section
             createSectionAndAddQuestions(paper, "General", totalQuestions, totalMarks, rule, parameters);
         } else {
-            // Multiple sections per topic
             for (Map.Entry<String, Integer> entry : topicDist.entrySet()) {
                 String topic = entry.getKey();
                 int percentage = entry.getValue();
@@ -183,7 +177,6 @@ public class QuestionPaperGenerationService {
         section = sectionRepository.save(section);
         paper.getSections().add(section);
         
-        // Select questions based on rule criteria
         List<Question> selectedQuestions = selectQuestionsForSection(sectionName, questionCount, rule, parameters);
         
         double marksPerQuestion = questionCount > 0 ? sectionMarks / questionCount : 0;
@@ -206,12 +199,8 @@ public class QuestionPaperGenerationService {
 
     private List<Question> selectQuestionsForSection(String topic, int count, QuestionPaperGenerationRule rule,
                                                       Map<String, Object> parameters) {
-        List<Question> allQuestions = new ArrayList<>();
+        Pageable pageable = Pageable.ofSize(count * 3);
         
-        // Get questions matching criteria
-        Pageable pageable = Pageable.ofSize(count * 3); // Get 3x to allow filtering
-        
-        // Check if this is for kindergarten
         Integer gradeLevel = (Integer) parameters.get("gradeLevel");
         Boolean isImageBased = (Boolean) parameters.get("isImageBased");
         
@@ -219,35 +208,24 @@ public class QuestionPaperGenerationService {
                 rule.getSubject(),
                 Question.QuestionStatus.APPROVED,
                 topic,
-                null, // difficulty - will filter below
-                null, // type - will filter below
-                null, // tags
-                null, // minMarks
-                null, // maxMarks
-                gradeLevel, // gradeLevel
-                isImageBased, // isImageBased
-                null, // searchText
-                pageable
+                null, null, null, null, null,
+                gradeLevel, isImageBased, null, pageable
         ).getContent();
         
-        // Filter by difficulty distribution
         Map<Question.DifficultyLevel, Integer> diffDist = rule.getDifficultyDistribution();
         if (!diffDist.isEmpty()) {
             candidates = filterByDifficultyDistribution(candidates, diffDist, count);
         }
         
-        // Filter by type distribution
         Map<Question.QuestionType, Integer> typeDist = rule.getTypeDistribution();
         if (!typeDist.isEmpty()) {
             candidates = filterByTypeDistribution(candidates, typeDist, count);
         }
         
-        // Prefer unused questions if configured
         if (rule.getPreferUnusedQuestions()) {
             candidates.sort(Comparator.comparingInt(Question::getUsageCount));
         }
         
-        // Apply tag filters
         if (!rule.getRequiredTags().isEmpty()) {
             candidates = candidates.stream()
                     .filter(q -> q.getTags().containsAll(rule.getRequiredTags()))
@@ -260,7 +238,6 @@ public class QuestionPaperGenerationService {
                     .collect(Collectors.toList());
         }
         
-        // Apply success rate filters
         if (rule.getMinSuccessRate() != null) {
             candidates = candidates.stream()
                     .filter(q -> q.getSuccessRate() == null || q.getSuccessRate() >= rule.getMinSuccessRate())
@@ -318,13 +295,11 @@ public class QuestionPaperGenerationService {
             int questionCount = oldQuestions.size();
             double sectionMarks = section.getSectionMarks();
             
-            // Remove old questions
             for (QuestionPaperQuestion qpq : oldQuestions) {
                 questionPaperQuestionRepository.delete(qpq);
             }
             section.getQuestions().clear();
             
-            // Select new questions
             List<Question> newQuestions = selectQuestionsForSection(section.getName(), questionCount, rule, Map.of());
             
             double marksPerQuestion = questionCount > 0 ? sectionMarks / questionCount : 0;

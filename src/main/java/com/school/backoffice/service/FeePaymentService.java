@@ -44,13 +44,10 @@ public class FeePaymentService {
         
         FeePayment saved = paymentRepository.save(payment);
         
-        // Allocate payment to invoice items
         allocatePayment(saved, invoice);
         
-        // Recalculate invoice
         invoiceService.recalculateInvoice(invoice.getId());
         
-        // Generate receipt
         receiptService.generateReceipt(saved.getId(), currentUser);
         
         auditService.logAction(currentUser.getId(), "RECORD_PAYMENT", "FeePayment", saved.getId(), null, saved);
@@ -77,7 +74,6 @@ public class FeePaymentService {
     private void allocatePayment(FeePayment payment, FeeInvoice invoice) {
         BigDecimal remainingAmount = payment.getAmount();
         
-        // Allocate to unpaid/partially paid items in order
         List<FeeInvoiceItem> unpaidItems = invoice.getItems().stream()
                 .filter(item -> item.getOutstandingAmount().compareTo(BigDecimal.ZERO) > 0)
                 .sorted(Comparator.comparing(FeeInvoiceItem::getPeriodStart))
@@ -97,7 +93,6 @@ public class FeePaymentService {
             
             payment.getAllocations().add(allocation);
             
-            // Update item paid amount
             item.setPaidAmount(item.getPaidAmount().add(allocationAmount));
             if (item.getOutstandingAmount().compareTo(BigDecimal.ZERO) <= 0) {
                 item.setIsPaid(true);
@@ -175,7 +170,6 @@ public class FeePaymentService {
         payment.setRefundedAt(LocalDateTime.now());
         payment.setRefundReason(reason);
         
-        // Reverse allocations
         for (FeePaymentAllocation allocation : payment.getAllocations()) {
             FeeInvoiceItem item = allocation.getInvoiceItem();
             item.setPaidAmount(item.getPaidAmount().subtract(allocation.getAllocatedAmount()));
@@ -185,7 +179,6 @@ public class FeePaymentService {
         
         FeePayment saved = paymentRepository.save(payment);
         
-        // Recalculate invoice
         invoiceService.recalculateInvoice(payment.getInvoice().getId());
         
         auditService.logAction(currentUser.getId(), "REFUND_PAYMENT", "FeePayment", paymentId, payment, saved);

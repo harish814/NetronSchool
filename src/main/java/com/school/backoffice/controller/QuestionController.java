@@ -119,7 +119,6 @@ public class QuestionController {
         return ResponseEntity.ok(questionService.getQuestionsForPaperGeneration(subject, status, topic, difficulty, type, limit));
     }
 
-    // Image/Attachment endpoints for kindergarten questions
     @PostMapping("/{questionId}/attachments")
     @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<QuestionAttachment> uploadAttachment(

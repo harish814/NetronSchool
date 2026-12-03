@@ -191,7 +191,6 @@ public class QuestionPaperService {
         
         QuestionPaper saved = paperRepository.save(clone);
         
-        // Clone sections and questions
         for (QuestionPaperSection section : original.getSections()) {
             QuestionPaperSection newSection = cloneSection(section, saved);
             sectionRepository.save(newSection);
@@ -225,7 +224,7 @@ public class QuestionPaperService {
         }
         paper.setTotalMarks(totalMarks);
         if (paper.getPassingMarks() == 0 || paper.getPassingMarks() > totalMarks) {
-            paper.setPassingMarks(totalMarks * 0.4); // Default 40%
+            paper.setPassingMarks(totalMarks * 0.4);
         }
     }
 
@@ -284,7 +283,6 @@ public class QuestionPaperService {
         return clone;
     }
 
-    // Add this method to the service
     public List<QuestionPaper> getTemplates(String subject) {
         if (subject != null) {
             return paperRepository.findByIsTemplateTrueAndSubject(subject);
