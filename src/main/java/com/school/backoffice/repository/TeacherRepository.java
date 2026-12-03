@@ -23,4 +23,6 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long> {
     
     @Query("SELECT t FROM Teacher t JOIN t.subjects s WHERE s = :subject")
     List<Teacher> findBySubject(@Param("subject") String subject);
+    
+    long countByStatus(Teacher.TeacherStatus status);
 }

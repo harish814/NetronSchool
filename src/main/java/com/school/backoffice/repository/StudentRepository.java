@@ -20,4 +20,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> searchByName(@Param("name") String name);
     
     boolean existsByEmail(String email);
+    
+    long countByStatus(Student.StudentStatus status);
 }

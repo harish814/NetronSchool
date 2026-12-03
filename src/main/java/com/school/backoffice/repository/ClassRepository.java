@@ -27,4 +27,6 @@ public interface ClassRepository extends JpaRepository<Class, Long> {
     
     @Query("SELECT c FROM Class c JOIN c.teachers t WHERE t.id = :teacherId")
     List<Class> findByTeacherId(@Param("teacherId") Long teacherId);
+    
+    long countByStatus(Class.ClassStatus status);
 }
