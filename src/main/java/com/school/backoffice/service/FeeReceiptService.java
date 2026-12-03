@@ -6,9 +6,12 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -20,7 +23,6 @@ public class FeeReceiptService {
     private final FeeInvoiceRepository invoiceRepository;
     private final StudentRepository studentRepository;
     private final FileStorageService fileStorageService;
-    private final QuestionPaperExportService exportService;
 
     public FeeReceipt generateReceipt(Long paymentId, User currentUser) {
         FeePayment payment = paymentRepository.findById(paymentId)
@@ -82,10 +84,10 @@ public class FeeReceiptService {
         byte[] pdfBytes = html.getBytes();
         
         try {
-            String pdfUrl = fileStorageService.storeFile(
-                    new org.springframework.mock.web.MockMultipartFile(
-                            "receipt.pdf", pdfBytes), 
-                    "receipts/" + receipt.getStudent().getId());
+            // Create a simple multipart file for storage
+            MultipartFile multipartFile = new org.springframework.mock.web.MockMultipartFile(
+                    "receipt.pdf", pdfBytes);
+            String pdfUrl = fileStorageService.storeFile(multipartFile, "receipts/" + receipt.getStudent().getId());
             
             receipt.setPdfGenerated(true);
             receipt.setPdfUrl(pdfUrl);

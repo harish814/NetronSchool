@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.Comparator;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public class FeePaymentService {
     private final StudentRepository studentRepository;
     private final FeeReceiptRepository receiptRepository;
     private final FeeReceiptService receiptService;
+    private final FeeInvoiceService invoiceService;
     private final AuditService auditService;
 
     public FeePayment recordPayment(Long invoiceId, @Valid FeePayment payment, User currentUser) {

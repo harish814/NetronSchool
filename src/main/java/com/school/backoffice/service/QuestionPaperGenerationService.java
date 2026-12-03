@@ -5,6 +5,7 @@ import com.school.backoffice.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -210,6 +211,10 @@ public class QuestionPaperGenerationService {
         // Get questions matching criteria
         Pageable pageable = Pageable.ofSize(count * 3); // Get 3x to allow filtering
         
+        // Check if this is for kindergarten
+        Integer gradeLevel = (Integer) parameters.get("gradeLevel");
+        Boolean isImageBased = (Boolean) parameters.get("isImageBased");
+        
         List<Question> candidates = questionRepository.findQuestionsForPaperGeneration(
                 rule.getSubject(),
                 Question.QuestionStatus.APPROVED,
@@ -219,6 +224,8 @@ public class QuestionPaperGenerationService {
                 null, // tags
                 null, // minMarks
                 null, // maxMarks
+                gradeLevel, // gradeLevel
+                isImageBased, // isImageBased
                 null, // searchText
                 pageable
         ).getContent();

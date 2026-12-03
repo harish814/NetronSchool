@@ -1,5 +1,6 @@
 package com.school.backoffice.controller;
 
+import com.school.backoffice.dto.KindergartenQuestionRequest;
 import com.school.backoffice.model.Question;
 import com.school.backoffice.model.QuestionAttachment;
 import com.school.backoffice.model.User;
@@ -174,5 +175,38 @@ public class QuestionController {
     public ResponseEntity<Void> reorderAttachments(@PathVariable Long questionId, @RequestBody List<Long> attachmentIdsInOrder, @CurrentUser User currentUser) {
         attachmentService.reorderAttachments(questionId, attachmentIdsInOrder, currentUser);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/kindergarten")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    public ResponseEntity<Question> createKindergartenQuestion(@Valid @RequestBody KindergartenQuestionRequest request, @CurrentUser User currentUser) {
+        Question question = convertToQuestion(request);
+        Question created = questionService.createQuestion(question, currentUser);
+        return new ResponseEntity<>(created, HttpStatus.CREATED);
+    }
+
+    private Question convertToQuestion(KindergartenQuestionRequest request) {
+        return Question.builder()
+                .questionText(request.getQuestionText())
+                .subject(request.getSubject())
+                .topic(request.getTopic())
+                .subTopic(request.getSubTopic())
+                .type(request.getType())
+                .difficulty(request.getDifficulty())
+                .marks(request.getMarks())
+                .estimatedTimeSeconds(request.getEstimatedTimeSeconds())
+                .options(new HashSet<>(request.getOptions() != null ? request.getOptions() : List.of()))
+                .correctAnswers(new HashSet<>(request.getCorrectAnswers() != null ? request.getCorrectAnswers() : List.of()))
+                .explanation(request.getExplanation())
+                .hint(request.getHint())
+                .tags(request.getTags() != null ? request.getTags() : Set.of())
+                .gradeLevel(request.getGradeLevel())
+                .isImageBased(request.getIsImageBased())
+                .imageInstruction(request.getImageInstruction())
+                .answerImageUrl(request.getAnswerImageUrl())
+                .canvasWidth(request.getCanvasWidth())
+                .canvasHeight(request.getCanvasHeight())
+                .backgroundImageUrl(request.getBackgroundImageUrl())
+                .build();
     }
 }
