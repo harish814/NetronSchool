@@ -204,7 +204,7 @@ public class QuestionPaperGenerationService {
                     .section(section)
                     .question(question)
                     .questionOrder(i + 1)
-                    .assignedMarks(new BigDecimal(marksPerQuestion))
+                    .assignedMarks(BigDecimal.valueOf(marksPerQuestion))
                     .build();
             questionPaperQuestionRepository.save(qpq);
             section.getQuestions().add(qpq);
@@ -327,7 +327,7 @@ public class QuestionPaperGenerationService {
                         .section(section)
                         .question(question)
                         .questionOrder(i + 1)
-                        .assignedMarks(new BigDecimal(marksPerQuestion))
+                        .assignedMarks(BigDecimal.valueOf(marksPerQuestion))
                         .build();
                 questionPaperQuestionRepository.save(qpq);
                 section.getQuestions().add(qpq);
