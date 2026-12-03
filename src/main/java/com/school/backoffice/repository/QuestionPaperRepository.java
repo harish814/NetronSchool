@@ -36,4 +36,12 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
 
     @Query("SELECT qp FROM QuestionPaper qp WHERE qp.examDate <= :now AND qp.examEndDate >= :now AND qp.status = :status")
     List<QuestionPaper> findActivePapers(@Param("now") LocalDateTime now, @Param("status") QuestionPaper.PaperStatus status);
+
+    List<QuestionPaper> findByIsTemplateTrue();
+    
+    List<QuestionPaper> findByIsTemplateTrueAndSubject(String subject);
+    
+    List<QuestionPaper> findByStatusAndExamEndDateBefore(QuestionPaper.PaperStatus status, LocalDateTime date);
+    
+    List<QuestionPaper> findByStatusAndUpdatedAtBefore(QuestionPaper.PaperStatus status, LocalDateTime date);
 }

@@ -5,7 +5,7 @@ import com.school.backoffice.model.User;
 import com.school.backoffice.security.CurrentUser;
 import com.school.backoffice.service.FeeInvoiceService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
+import lombok.RequiredArgsConstructor
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;

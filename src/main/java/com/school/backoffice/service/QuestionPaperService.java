@@ -283,4 +283,25 @@ public class QuestionPaperService {
         clone.setIsCompulsory(original.getIsCompulsory());
         return clone;
     }
+
+    // Add this method to the service
+    public List<QuestionPaper> getTemplates(String subject) {
+        if (subject != null) {
+            return paperRepository.findByIsTemplateTrueAndSubject(subject);
+        }
+        return paperRepository.findByIsTemplateTrue();
+    }
+    
+    public List<QuestionPaper> getActivePapers() {
+        return paperRepository.findActivePapers(LocalDateTime.now(), QuestionPaper.PaperStatus.PUBLISHED);
+    }
+    
+    public void deletePaper(Long id, User currentUser) {
+        QuestionPaper paper = getPaperById(id);
+        paper.setDeletedAt(LocalDateTime.now());
+        paper.setDeletedBy(currentUser.getId());
+        paper.setStatus(QuestionPaper.PaperStatus.ARCHIVED);
+        paperRepository.save(paper);
+        auditService.logAction(currentUser.getId(), "DELETE", "QuestionPaper", id, paper, null);
+    }
 }

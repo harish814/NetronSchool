@@ -36,4 +36,7 @@ public interface FeeInvoiceRepository extends JpaRepository<FeeInvoice, Long> {
     
     @Query("SELECT SUM(i.balanceAmount) FROM FeeInvoice i WHERE i.status IN :statuses")
     BigDecimal getTotalOutstanding(@Param("statuses") List<FeeInvoice.InvoiceStatus> statuses);
+
+    @Query("SELECT i FROM FeeInvoice i WHERE i.student = :student AND i.academicYear = :academicYear AND i.classEntity = :structure")
+    Optional<FeeInvoice> findByStudentAndAcademicYearAndStructure(@Param("student") Student student, @Param("academicYear") String academicYear, @Param("structure") FeeStructure structure);
 }
