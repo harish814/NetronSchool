@@ -1,10 +1,38 @@
-### IntelliJ IDEA ###
+# ============================================
+# School Back Office - Comprehensive .gitignore
+# ============================================
+
+### Java / Maven / Spring Boot ###
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Maven
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Spring Boot
+spring-boot-devtools.properties
+
+### IDEs ###
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
-.kotlin
 
-### Eclipse ###
+# Eclipse
 .apt_generated
 .classpath
 .factorypath
@@ -16,23 +44,266 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
+# VS Code
 .vscode/
+*.code-workspace
+# Keep launch.json and settings.json for team sharing
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
 
-### Mac OS ###
+### OS Generated ###
+# Mac OS
 .DS_Store
-# Python environments and secrets
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+### Python / Virtual Environments ###
 .venv/
 .aider-venv/
 .env
 .env.*
 !.env.example
+.env.local
+.env.*.local
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage/
+.coverage.*
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+pytestdebug.log
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+### Node.js / Frontend ###
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Build outputs
+build/
+dist/
+.next/
+.out/
+.vuepress/dist/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+*.log
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.parcel-cache/
+
+# IDE/Editor
 .idea/
-.aider*
+*.swp
+*.swo
+*~
+
+### Docker ###
+.docker/
+docker-compose.override.yml
+.dockerignore
+
+### Database ###
+# H2 Database files (development)
+*.mv.db
+*.trace.db
+*.h2.db
+school_db/
+
+# PostgreSQL dumps
+*.sql
+*.dump
+*.backup
+
+### Application Specific ###
+# File uploads
+uploads/
+files/
+storage/
+public/uploads/
+
+# Logs
+logs/
+*.log
+log/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Cache
+.cache/
+.caches/
+
+# Generated documentation
+docs/api/
+target/site/
+target/generated-docs/
+
+# SSL/TLS Certificates
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+*.jks
+keystore/
+truststore/
+
+# IDE/Editor specific
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OSX
+.DS_Store
+
+# Maven wrapper (optional - some teams commit this)
+# .mvn/wrapper/maven-wrapper.jar
+# .mvn/wrapper/maven-wrapper.properties
+
+### Test Containers / Integration Tests ###
+testcontainers.properties
+testcontainers-*.log
+
+### Profiling / Monitoring ###
+*.hprof
+*.jfr
+flight_recording_*.jfr
+
+### Misc ###
+# Local configuration overrides
+local.properties
+local.yml
+local.yaml
+
+# IDEA run configurations (optional - some teams share these)
+# .idea/runConfigurations/
+
+# Gradle (if used)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# SBT (if used)
+.target/
+dist/
+target/
+lib_managed/
+src_managed/
+project/boot/
+project/plugins/project/
+
+# Play Framework (if used)
+dist/
+target/
+*.pid
+
+# Grails (if used)
+stacktrace.log
+*.war
+plugins/
+web-app/plugins/
+
+# Kotlin (if used)
+*.kt.bin
+
+# Lombok (if used)
+lombok.config
+
+# Checkstyle / SpotBugs / PMD (if configured)
+checkstyle-result.xml
+spotbugs-result.xml
+pmd-result.xml
+
+# SonarQube
+.scannerwork/
+sonar-project.properties
+
+# Release / Versioning
+release.properties
+version.txt
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# EditorConfig (keep this)
+# .editorconfig
+
+# Git hooks (keep these)
+# .git/hooks/
+# .husky/
+
+# Documentation (keep these)
+# README.md
+# CHANGELOG.md
+# LICENSE
+# CONTRIBUTING.md
+
+# ============================================
+# END OF .gitignore
+# ============================================
