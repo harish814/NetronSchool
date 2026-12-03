@@ -6,9 +6,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-@Service
+import java.util.Map;
+
 @RequiredArgsConstructor
 public class AuthenticationService {
 
@@ -19,31 +20,27 @@ public class AuthenticationService {
 
     public AuthenticationResponse register(RegisterRequest request) {
         var user = User.builder()
-                .username(request.getUsername())
-                .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .username(request.username())
+                .email(request.email())
+                .password(passwordEncoder.encode(request.password()))
+                .role(request.role())
                 .build();
         userRepository.save(user);
         var jwtToken = jwtService.generateToken(user.getUsername());
-        return AuthenticationResponse.builder()
-                .token(jwtToken)
-                .build();
+        return new AuthenticationResponse(jwtToken);
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
+                        request.username(),
+                        request.password()
                 )
         );
-        var user = userRepository.findByUsername(request.getUsername())
+        var user = userRepository.findByUsername(request.username())
                 .orElseThrow();
         var jwtToken = jwtService.generateToken(user.getUsername());
-        return AuthenticationResponse.builder()
-                .token(jwtToken)
-                .build();
+        return new AuthenticationResponse(jwtToken);
     }
 
     public AuthenticationResponse refreshToken(String authHeader) {
@@ -56,10 +53,13 @@ public class AuthenticationService {
                 .orElseThrow();
         if (jwtService.isTokenValid(token, user)) {
             var newToken = jwtService.generateToken(user.getUsername());
-            return AuthenticationResponse.builder()
-                    .token(newToken)
-                    .build();
+            return new AuthenticationResponse(newToken);
         }
         throw new IllegalArgumentException("Invalid token");
     }
+
+    // Missing DTO classes as records
+    public record RegisterRequest(String username, String email, String password, User.Role role) {}
+    public record AuthenticationRequest(String username, String password) {}
+    public record AuthenticationResponse(String token) {}
 }

@@ -2,6 +2,7 @@ package com.school.backoffice.service;
 
 import com.school.backoffice.audit.AuditService;
 import com.school.backoffice.model.*;
+import com.school.backoffice.model.User;
 import com.school.backoffice.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
