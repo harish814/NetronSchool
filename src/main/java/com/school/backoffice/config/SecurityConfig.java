@@ -33,7 +33,7 @@ import java.util.Arrays;
 public class SecurityConfig {
 
     private final @Lazy JwtAuthenticationFilter jwtAuthFilter;
-    private final UserDetailsService userDetailsService;
+    private final @Lazy UserDetailsService userDetailsService;
     private final RateLimitingFilter rateLimitingFilter;
 
     @Bean
@@ -69,7 +69,7 @@ public class SecurityConfig {
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(rateLimitingFilter, JwtAuthenticationFilter.class)
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()));
+            .headers(headers -> headers.frameOptions(frame -> disable()));
 
         return http.build();
     }
