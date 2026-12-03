@@ -38,7 +38,7 @@ public class QuestionPaperQuestion {
     private Integer questionOrder = 0;
 
     @DecimalMin(value = "0.1", message = "Marks must be at least 0.1")
-    @Column(name = "assigned_marks", nullable = false, precision = 5, scale = 2)
+    @Column(name = "assigned_marks", nullable = false)
     private Double assignedMarks;
 
     @Column(name = "is_bonus")

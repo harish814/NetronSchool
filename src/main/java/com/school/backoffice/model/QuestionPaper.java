@@ -61,11 +61,11 @@ public class QuestionPaper {
     private Integer durationMinutes = 60;
 
     @DecimalMin(value = "0", message = "Total marks cannot be negative")
-    @Column(name = "total_marks", precision = 7, scale = 2)
+    @Column(name = "total_marks")
     private Double totalMarks = 0.0;
 
     @DecimalMin(value = "0", message = "Passing marks cannot be negative")
-    @Column(name = "passing_marks", precision = 7, scale = 2)
+    @Column(name = "passing_marks")
     private Double passingMarks = 0.0;
 
     @Column(name = "negative_marking_enabled")

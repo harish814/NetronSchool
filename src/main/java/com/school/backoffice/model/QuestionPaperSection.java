@@ -36,7 +36,7 @@ public class QuestionPaperSection {
     private Integer sectionOrder = 0;
 
     @DecimalMin(value = "0", message = "Section marks cannot be negative")
-    @Column(name = "section_marks", precision = 7, scale = 2)
+    @Column(name = "section_marks")
     private Double sectionMarks = 0.0;
 
     @Column(name = "time_limit_minutes")
