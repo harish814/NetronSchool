@@ -209,7 +209,8 @@ public class QuestionPaperService {
         return saved;
     }
 
-    private void recalculatePaperTotals(QuestionPaper paper) {
+    // Made public so it can be called from QuestionPaperGenerationService
+    public void recalculatePaperTotals(QuestionPaper paper) {
         double totalMarks = 0;
         int totalQuestions = 0;
         for (QuestionPaperSection section : paper.getSections()) {
