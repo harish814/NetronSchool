@@ -167,7 +167,7 @@ public class ReportController {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
-        List<Enrollment> enrollments = enrollmentRepository.findByClass(clazz);
+        List<Enrollment> enrollments = enrollmentRepository.findByClazz(clazz);
         List<Grade> grades = gradeRepository.findByClass(clazz);
         List<Attendance> attendanceRecords = attendanceRepository.findByClass(clazz);
 
@@ -229,7 +229,7 @@ public class ReportController {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
-        List<Enrollment> enrollments = enrollmentRepository.findByClass(clazz);
+        List<Enrollment> enrollments = enrollmentRepository.findByClazz(clazz);
         List<Grade> allGrades = gradeRepository.findByClass(clazz);
 
         // Group grades by student
@@ -364,7 +364,7 @@ public class ReportController {
         Map<String, Long> enrollmentsByMonth = new LinkedHashMap<>();
         
         for (Class clazz : classes) {
-            long enrolled = enrollmentRepository.countByClassAndStatus(clazz, Enrollment.EnrollmentStatus.ENROLLED);
+            long enrolled = enrollmentRepository.countByClazzAndStatus(clazz, Enrollment.EnrollmentStatus.ENROLLED);
             enrollmentsByGrade.merge(clazz.getGradeLevel(), enrolled, Long::sum);
         }
 
