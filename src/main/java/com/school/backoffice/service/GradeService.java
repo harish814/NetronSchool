@@ -64,7 +64,7 @@ public class GradeService {
     public List<Grade> getGradesByClass(Long classId) {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-        return gradeRepository.findByClass(clazz);
+        return gradeRepository.findByClazz(clazz);
     }
 
     public List<Grade> getGradesByStudentAndClass(Long studentId, Long classId) {
@@ -72,7 +72,7 @@ public class GradeService {
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with id: " + studentId));
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-        return gradeRepository.findByStudentAndClass(student, clazz);
+        return gradeRepository.findByStudentAndClazz(student, clazz);
     }
 
     public List<Grade> getGradesByType(Grade.GradeType type) {
@@ -82,7 +82,7 @@ public class GradeService {
     public List<Grade> getGradesByClassAndType(Long classId, Grade.GradeType type) {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-        return gradeRepository.findByClassAndType(clazz, type);
+        return gradeRepository.findByClazzAndType(clazz, type);
     }
 
     public List<Grade> getGradesByStudentAndClassOrdered(Long studentId, Long classId) {
@@ -119,7 +119,7 @@ public class GradeService {
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with id: " + studentId));
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-        return gradeRepository.getAveragePercentageByStudentAndClass(student, clazz);
+        return gradeRepository.getAveragePercentageByStudentAndClazz(student, clazz);
     }
 
     public Double getClassAverageByType(Long classId, Grade.GradeType type) {

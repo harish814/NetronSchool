@@ -168,7 +168,7 @@ public class ReportController {
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
         List<Enrollment> enrollments = enrollmentRepository.findByClazz(clazz);
-        List<Grade> grades = gradeRepository.findByClass(clazz);
+        List<Grade> grades = gradeRepository.findByClazz(clazz);
         List<Attendance> attendanceRecords = attendanceRepository.findByClazz(clazz);
 
         long enrolledStudents = enrollments.stream()
@@ -230,7 +230,7 @@ public class ReportController {
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
         List<Enrollment> enrollments = enrollmentRepository.findByClazz(clazz);
-        List<Grade> allGrades = gradeRepository.findByClass(clazz);
+        List<Grade> allGrades = gradeRepository.findByClazz(clazz);
 
         // Group grades by student
         Map<Long, List<Grade>> gradesByStudent = allGrades.stream()
