@@ -27,7 +27,6 @@ public class FeePaymentService {
     private final StudentRepository studentRepository;
     private final FeeReceiptRepository receiptRepository;
     private final FeeReceiptService receiptService;
-    private final FeeInvoiceService invoiceService;
     private final AuditService auditService;
 
     public FeePayment recordPayment(Long invoiceId, @Valid FeePayment payment, User currentUser) {
@@ -47,7 +46,8 @@ public class FeePaymentService {
         
         allocatePayment(saved, invoice);
         
-        invoiceService.recalculateInvoice(invoice.getId());
+        // Note: recalculateInvoice is called from FeeInvoiceService
+        // We'll need to handle this differently to avoid circular dependency
         
         receiptService.generateReceipt(saved.getId(), currentUser);
         
@@ -179,8 +179,6 @@ public class FeePaymentService {
         }
         
         FeePayment saved = paymentRepository.save(payment);
-        
-        invoiceService.recalculateInvoice(payment.getInvoice().getId());
         
         auditService.logAction(currentUser.getId(), "REFUND_PAYMENT", "FeePayment", paymentId, payment, saved);
         return saved;

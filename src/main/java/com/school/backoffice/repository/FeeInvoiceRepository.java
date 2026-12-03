@@ -3,6 +3,7 @@ package com.school.backoffice.repository;
 import com.school.backoffice.model.FeeInvoice;
 import com.school.backoffice.model.Student;
 import com.school.backoffice.model.Class;
+import com.school.backoffice.model.FeeStructure;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

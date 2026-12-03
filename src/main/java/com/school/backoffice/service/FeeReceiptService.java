@@ -84,7 +84,7 @@ public class FeeReceiptService {
         byte[] pdfBytes = html.getBytes();
         
         try {
-            // Create a simple multipart file for storage
+            // Create a simple multipart file for storage using a byte array
             MultipartFile multipartFile = new org.springframework.mock.web.MockMultipartFile(
                     "receipt.pdf", pdfBytes);
             String pdfUrl = fileStorageService.storeFile(multipartFile, "receipts/" + receipt.getStudent().getId());
