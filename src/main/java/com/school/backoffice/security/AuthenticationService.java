@@ -25,7 +25,7 @@ public class AuthenticationService {
                 .role(request.getRole())
                 .build();
         userRepository.save(user);
-        var jwtToken = jwtService.generateToken(user);
+        var jwtToken = jwtService.generateToken(user.getUsername());
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .build();
@@ -40,7 +40,7 @@ public class AuthenticationService {
         );
         var user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow();
-        var jwtToken = jwtService.generateToken(user);
+        var jwtToken = jwtService.generateToken(user.getUsername());
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .build();
@@ -55,7 +55,7 @@ public class AuthenticationService {
         var user = userRepository.findByUsername(username)
                 .orElseThrow();
         if (jwtService.isTokenValid(token, user)) {
-            var newToken = jwtService.generateToken(user);
+            var newToken = jwtService.generateToken(user.getUsername());
             return AuthenticationResponse.builder()
                     .token(newToken)
                     .build();
