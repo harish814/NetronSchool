@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -64,13 +65,13 @@ public class Question {
 
     @DecimalMin(value = "0.1", message = "Marks must be at least 0.1")
     @DecimalMax(value = "100.0", message = "Marks must not exceed 100")
-    @Column(nullable = false)
-    private Double marks = 1.0;
+    @Column(nullable = false, precision = 5, scale = 2)
+    private BigDecimal marks = BigDecimal.ONE;
 
     @DecimalMin(value = "0", message = "Negative marks cannot be negative")
     @DecimalMax(value = "100.0", message = "Negative marks must not exceed 100")
-    @Column(name = "negative_marks")
-    private Double negativeMarks = 0.0;
+    @Column(name = "negative_marks", precision = 5, scale = 2)
+    private BigDecimal negativeMarks = BigDecimal.ZERO;
 
     @Column(name = "estimated_time_seconds")
     private Integer estimatedTimeSeconds = 60;
@@ -113,8 +114,8 @@ public class Question {
     @Builder.Default
     private Integer usageCount = 0;
 
-    @Column(name = "success_rate")
-    private Double successRate;
+    @Column(name = "success_rate", precision = 5, scale = 2)
+    private BigDecimal successRate;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)

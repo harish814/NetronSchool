@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -42,14 +43,14 @@ public class Grade {
     @NotNull(message = "Score is required")
     @DecimalMin(value = "0.0", message = "Score must be >= 0")
     @DecimalMax(value = "100.0", message = "Score must be <= 100")
-    @Column(nullable = false)
-    private Double score;
+    @Column(nullable = false, precision = 5, scale = 2)
+    private BigDecimal score;
 
     @NotNull(message = "Max score is required")
     @DecimalMin(value = "0.0", message = "Max score must be >= 0")
     @DecimalMax(value = "100.0", message = "Max score must be <= 100")
-    @Column(name = "max_score", nullable = false)
-    private Double maxScore = 100.0;
+    @Column(name = "max_score", nullable = false, precision = 5, scale = 2)
+    private BigDecimal maxScore = BigDecimal.valueOf(100.0);
 
     @Column(name = "graded_date", nullable = false)
     private LocalDate gradedDate = LocalDate.now();
@@ -64,8 +65,8 @@ public class Grade {
         ASSIGNMENT, QUIZ, TEST, MIDTERM, FINAL, PROJECT, PARTICIPATION
     }
 
-    public Double getPercentage() {
-        if (maxScore == 0) return 0.0;
-        return (score / maxScore) * 100;
+    public BigDecimal getPercentage() {
+        if (maxScore == null || maxScore.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
+        return score.divide(maxScore, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
     }
 }

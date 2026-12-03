@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -61,12 +62,12 @@ public class QuestionPaper {
     private Integer durationMinutes = 60;
 
     @DecimalMin(value = "0", message = "Total marks cannot be negative")
-    @Column(name = "total_marks")
-    private Double totalMarks = 0.0;
+    @Column(name = "total_marks", precision = 7, scale = 2)
+    private BigDecimal totalMarks = BigDecimal.ZERO;
 
     @DecimalMin(value = "0", message = "Passing marks cannot be negative")
-    @Column(name = "passing_marks")
-    private Double passingMarks = 0.0;
+    @Column(name = "passing_marks", precision = 7, scale = 2)
+    private BigDecimal passingMarks = BigDecimal.ZERO;
 
     @Column(name = "negative_marking_enabled")
     @Builder.Default

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -38,8 +39,8 @@ public class QuestionPaperQuestion {
     private Integer questionOrder = 0;
 
     @DecimalMin(value = "0.1", message = "Marks must be at least 0.1")
-    @Column(name = "assigned_marks", nullable = false)
-    private Double assignedMarks;
+    @Column(name = "assigned_marks", nullable = false, precision = 5, scale = 2)
+    private BigDecimal assignedMarks;
 
     @Column(name = "is_bonus")
     @Builder.Default
@@ -47,7 +48,20 @@ public class QuestionPaperQuestion {
 
     @Column(name = "is_compulsory")
     @Builder.Default
-    private Boolean isCompulsory = false;
+    private Boolean isCompulsory = false.
+
+    // Override fields for specific paper instance
+    @Column(name = "override_image_instruction", columnDefinition = "TEXT")
+    private String overrideImageInstruction;
+
+    @Column(name = "override_canvas_width")
+    private Integer overrideCanvasWidth;
+
+    @Column(name = "override_canvas_height")
+    private Integer overrideCanvasHeight;
+
+    @Column(name = "override_background_image_url", length = 500)
+    private String overrideBackgroundImageUrl;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

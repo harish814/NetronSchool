@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +37,8 @@ public class QuestionPaperSection {
     private Integer sectionOrder = 0;
 
     @DecimalMin(value = "0", message = "Section marks cannot be negative")
-    @Column(name = "section_marks")
-    private Double sectionMarks = 0.0;
+    @Column(name = "section_marks", precision = 7, scale = 2)
+    private BigDecimal sectionMarks = BigDecimal.ZERO;
 
     @Column(name = "time_limit_minutes")
     private Integer timeLimitMinutes;
