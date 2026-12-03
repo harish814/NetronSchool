@@ -45,7 +45,7 @@ public class GradeService {
         grade.setStudent(student);
         grade.setClazz(clazz);
         grade.setGradedDate(LocalDate.now());
-        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage()));
+        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage().doubleValue()));
         
         return gradeRepository.save(grade);
     }
@@ -101,7 +101,7 @@ public class GradeService {
         grade.setScore(gradeDetails.getScore());
         grade.setMaxScore(gradeDetails.getMaxScore());
         grade.setType(gradeDetails.getType());
-        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage()));
+        grade.setLetterGrade(calculateLetterGrade(grade.getPercentage().doubleValue()));
         
         return gradeRepository.save(grade);
     }
