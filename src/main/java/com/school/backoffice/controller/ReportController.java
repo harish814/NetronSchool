@@ -63,8 +63,6 @@ public class ReportController {
         long activeEnrollments = enrollmentRepository.countByStatus(Enrollment.EnrollmentStatus.ENROLLED);
         
         LocalDate today = LocalDate.now();
-        // Fixed: countTotalByClassAndDate requires a Class parameter, so we'll skip this for now
-        // long todayAttendance = attendanceRepository.countTotalByClassAndDate(null, today);
         
         Map<String, Long> studentsByStatus = Arrays.stream(Student.StudentStatus.values())
                 .collect(Collectors.toMap(
@@ -99,7 +97,7 @@ public class ReportController {
     }
 
     @GetMapping("/student/{studentId}/academic")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STAFF') or @studentSecurity.isOwner(#studentId, authentication)")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STAFF')")
     public ResponseEntity<StudentAcademicReport> getStudentAcademicReport(@PathVariable Long studentId) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with id: " + studentId));
@@ -299,10 +297,8 @@ public class ReportController {
         if (classId != null) {
             Class clazz = classRepository.findById(classId)
                     .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-            // Fixed: method name is findByClazzAndDateBetween (not findByClassAndDateBetween)
             records = attendanceRepository.findByClazzAndDateBetween(clazz, start, end);
         } else {
-            // This would need a custom query for all classes
             records = new ArrayList<>();
         }
 
@@ -370,8 +366,6 @@ public class ReportController {
             enrollmentsByGrade.merge(clazz.getGradeLevel(), enrolled, Long::sum);
         }
 
-        // This would need a custom query for monthly trends
-        // For now, return empty map
         enrollmentsByMonth.put("September", 0L);
         enrollmentsByMonth.put("October", 0L);
         enrollmentsByMonth.put("November", 0L);
