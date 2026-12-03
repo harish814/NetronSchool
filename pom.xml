@@ -86,9 +86,9 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>com.github.bucket4j</groupId>
+            <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j-core</artifactId>
-            <version>${bucket4j.version}</version>
+            <version>8.8.0</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
