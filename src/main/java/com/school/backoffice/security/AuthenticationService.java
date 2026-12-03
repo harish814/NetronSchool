@@ -6,10 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
-import java.util.Map;
-
+@Service
 @RequiredArgsConstructor
 public class AuthenticationService {
 
@@ -20,10 +19,10 @@ public class AuthenticationService {
 
     public AuthenticationResponse register(RegisterRequest request) {
         var user = User.builder()
-                .username(request.username())
-                .email(request.email())
-                .password(passwordEncoder.encode(request.password()))
-                .role(request.role())
+                .username(request.getUsername())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(request.getRole())
                 .build();
         userRepository.save(user);
         var jwtToken = jwtService.generateToken(user.getUsername());
@@ -33,11 +32,11 @@ public class AuthenticationService {
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.username(),
-                        request.password()
+                        request.getUsername(),
+                        request.getPassword()
                 )
         );
-        var user = userRepository.findByUsername(request.username())
+        var user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow();
         var jwtToken = jwtService.generateToken(user.getUsername());
         return new AuthenticationResponse(jwtToken);
@@ -57,9 +56,4 @@ public class AuthenticationService {
         }
         throw new IllegalArgumentException("Invalid token");
     }
-
-    // Missing DTO classes as records
-    public record RegisterRequest(String username, String email, String password, User.Role role) {}
-    public record AuthenticationRequest(String username, String password) {}
-    public record AuthenticationResponse(String token) {}
 }
