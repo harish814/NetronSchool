@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -132,12 +133,17 @@ public class QuestionPaperService {
             throw new IllegalStateException("Question already exists in this paper");
         }
         
+        // Fix: Convert Double to BigDecimal for type consistency
+        BigDecimal finalAssignedMarks = assignedMarks != null 
+                ? BigDecimal.valueOf(assignedMarks) 
+                : question.getMarks();
+        
         QuestionPaperQuestion qpq = QuestionPaperQuestion.builder()
                 .questionPaper(paper)
                 .section(section)
                 .question(question)
                 .questionOrder(questionOrder != null ? questionOrder : section.getQuestions().size() + 1)
-                .assignedMarks(assignedMarks != null ? assignedMarks : question.getMarks())
+                .assignedMarks(finalAssignedMarks)
                 .build();
         
         QuestionPaperQuestion saved = questionPaperQuestionRepository.save(qpq);
@@ -211,22 +217,23 @@ public class QuestionPaperService {
 
     // Made public so it can be called from QuestionPaperGenerationService
     public void recalculatePaperTotals(QuestionPaper paper) {
-        double totalMarks = 0;
+        BigDecimal totalMarks = BigDecimal.ZERO;
         int totalQuestions = 0;
         for (QuestionPaperSection section : paper.getSections()) {
-            double sectionMarks = 0;
+            BigDecimal sectionMarks = BigDecimal.ZERO;
             for (QuestionPaperQuestion qpq : section.getQuestions()) {
                 if (!qpq.getIsBonus()) {
-                    sectionMarks += qpq.getAssignedMarks();
+                    sectionMarks = sectionMarks.add(qpq.getAssignedMarks());
                 }
                 totalQuestions++;
             }
             section.setSectionMarks(sectionMarks);
-            totalMarks += sectionMarks;
+            totalMarks = totalMarks.add(sectionMarks);
         }
         paper.setTotalMarks(totalMarks);
-        if (paper.getPassingMarks() == 0 || paper.getPassingMarks() > totalMarks) {
-            paper.setPassingMarks(totalMarks * 0.4);
+        if (paper.getPassingMarks() == null || paper.getPassingMarks().compareTo(BigDecimal.ZERO) == 0 
+                || paper.getPassingMarks().compareTo(totalMarks) > 0) {
+            paper.setPassingMarks(totalMarks.multiply(BigDecimal.valueOf(0.4)));
         }
     }
 
