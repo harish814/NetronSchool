@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -62,7 +63,7 @@ public class QuestionPaperGenerationService {
             generated.setQuestionPaper(paper);
             generated.setStatus(GeneratedQuestionPaper.GenerationStatus.COMPLETED);
             generated.setTotalQuestions(paper.getSections().stream().mapToInt(s -> s.getQuestions().size()).sum());
-            generated.setTotalMarks(paper.getTotalMarks());
+            generated.setTotalMarks(paper.getTotalMarks().doubleValue());
             generated.setGenerationTimeMs(System.currentTimeMillis() - startTime);
             generated.setCompletedAt(LocalDateTime.now());
             
@@ -115,7 +116,7 @@ public class QuestionPaperGenerationService {
             generated.setQuestionPaper(paper);
             generated.setStatus(GeneratedQuestionPaper.GenerationStatus.COMPLETED);
             generated.setTotalQuestions(paper.getSections().stream().mapToInt(s -> s.getQuestions().size()).sum());
-            generated.setTotalMarks(paper.getTotalMarks());
+            generated.setTotalMarks(paper.getTotalMarks().doubleValue());
             generated.setGenerationTimeMs(System.currentTimeMillis() - startTime);
             generated.setCompletedAt(LocalDateTime.now());
             
@@ -184,7 +185,7 @@ public class QuestionPaperGenerationService {
         QuestionPaperSection section = QuestionPaperSection.builder()
                 .name(sectionName)
                 .sectionOrder(paper.getSections().size() + 1)
-                .sectionMarks(sectionMarks)
+                .sectionMarks(new BigDecimal(sectionMarks))
                 .isMandatory(true)
                 .shuffleQuestions(true)
                 .questionPaper(paper)
@@ -203,7 +204,7 @@ public class QuestionPaperGenerationService {
                     .section(section)
                     .question(question)
                     .questionOrder(i + 1)
-                    .assignedMarks(marksPerQuestion)
+                    .assignedMarks(new BigDecimal(marksPerQuestion))
                     .build();
             questionPaperQuestionRepository.save(qpq);
             section.getQuestions().add(qpq);
@@ -256,13 +257,13 @@ public class QuestionPaperGenerationService {
         
         if (rule.getMinSuccessRate() != null) {
             candidates = candidates.stream()
-                    .filter(q -> q.getSuccessRate() == null || q.getSuccessRate() >= rule.getMinSuccessRate())
+                    .filter(q -> q.getSuccessRate() == null || q.getSuccessRate().doubleValue() >= rule.getMinSuccessRate())
                     .collect(Collectors.toList());
         }
         
         if (rule.getMaxSuccessRate() != null) {
             candidates = candidates.stream()
-                    .filter(q -> q.getSuccessRate() == null || q.getSuccessRate() <= rule.getMaxSuccessRate())
+                    .filter(q -> q.getSuccessRate() == null || q.getSuccessRate().doubleValue() <= rule.getMaxSuccessRate())
                     .collect(Collectors.toList());
         }
         
@@ -309,7 +310,7 @@ public class QuestionPaperGenerationService {
         for (QuestionPaperSection section : paper.getSections()) {
             List<QuestionPaperQuestion> oldQuestions = new ArrayList<>(section.getQuestions());
             int questionCount = oldQuestions.size();
-            double sectionMarks = section.getSectionMarks();
+            double sectionMarks = section.getSectionMarks().doubleValue();
             
             for (QuestionPaperQuestion qpq : oldQuestions) {
                 questionPaperQuestionRepository.delete(qpq);
@@ -326,7 +327,7 @@ public class QuestionPaperGenerationService {
                         .section(section)
                         .question(question)
                         .questionOrder(i + 1)
-                        .assignedMarks(marksPerQuestion)
+                        .assignedMarks(new BigDecimal(marksPerQuestion))
                         .build();
                 questionPaperQuestionRepository.save(qpq);
                 section.getQuestions().add(qpq);
