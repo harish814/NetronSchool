@@ -3,6 +3,8 @@ package com.school.backoffice.repository;
 import com.school.backoffice.model.FeeConcession;
 import com.school.backoffice.model.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -15,7 +17,8 @@ public interface FeeConcessionRepository extends JpaRepository<FeeConcession, Lo
     
     List<FeeConcession> findByStudentAndStatus(Student student, FeeConcession.ConcessionStatus status);
     
-    List<FeeConcession> findByStudentAndValidFromBeforeAndValidToAfter(Student student, LocalDate date);
+    @Query("SELECT fc FROM FeeConcession fc WHERE fc.student = :student AND fc.validFrom <= :date AND (fc.validTo IS NULL OR fc.validTo >= :date)")
+    List<FeeConcession> findByStudentAndValidDate(Student student, @Param("date") LocalDate date);
     
     List<FeeConcession> findByStatusAndValidToBefore(FeeConcession.ConcessionStatus status, LocalDate date);
     
