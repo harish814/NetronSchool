@@ -3,7 +3,7 @@ package com.school.backoffice.service;
 import com.school.backoffice.model.Teacher;
 import com.school.backoffice.repository.TeacherRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
