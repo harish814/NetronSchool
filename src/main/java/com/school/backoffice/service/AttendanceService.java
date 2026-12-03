@@ -51,10 +51,11 @@ public class AttendanceService {
         if (existing.isPresent()) {
             attendance = existing.get();
         } else {
-            attendance = new Attendance();
-            attendance.setStudent(student);
-            attendance.setClazz(clazz);
-            attendance.setDate(date);
+            attendance = Attendance.builder()
+                    .student(student)
+                    .clazz(clazz)
+                    .date(date)
+                    .build();
         }
         
         attendance.setStatus(status);

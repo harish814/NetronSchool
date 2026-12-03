@@ -40,8 +40,6 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
 
     List<QuestionPaper> findByIsTemplateTrue();
     
-    List<QuestionPaper> findByIsTemplateTrueAndSubject(String subject);
-    
     List<QuestionPaper> findByStatusAndExamEndDateBefore(QuestionPaper.PaperStatus status, LocalDateTime date);
     
     List<QuestionPaper> findByStatusAndUpdatedAtBefore(QuestionPaper.PaperStatus status, LocalDateTime date);
