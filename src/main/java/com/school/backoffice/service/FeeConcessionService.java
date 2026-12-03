@@ -4,7 +4,7 @@ import com.school.backoffice.audit.AuditService;
 import com.school.backoffice.model.*;
 import com.school.backoffice.repository.*;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
