@@ -27,7 +27,6 @@ public class FeeInvoiceService {
     private final StudentRepository studentRepository;
     private final ClassRepository classRepository;
     private final FeeConcessionRepository concessionRepository;
-    private final FeePaymentService paymentService;
     private final AuditService auditService;
 
     public FeeInvoice generateInvoiceForStudent(Long studentId, String academicYear, User currentUser) {

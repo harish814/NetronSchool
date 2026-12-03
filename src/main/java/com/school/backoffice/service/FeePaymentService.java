@@ -46,8 +46,7 @@ public class FeePaymentService {
         
         allocatePayment(saved, invoice);
         
-        // Note: recalculateInvoice is called from FeeInvoiceService
-        // We'll need to handle this differently to avoid circular dependency
+        recalculateInvoiceAfterPayment(invoice);
         
         receiptService.generateReceipt(saved.getId(), currentUser);
         
@@ -104,6 +103,39 @@ public class FeePaymentService {
         }
         
         paymentRepository.save(payment);
+    }
+
+    private void recalculateInvoiceAfterPayment(FeeInvoice invoice) {
+        BigDecimal subtotal = invoice.getItems().stream()
+                .map(FeeInvoiceItem::getLineTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal concessionTotal = invoice.getConcessions().stream()
+                .map(FeeConcession::getConcessionAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal paidTotal = invoice.getPayments().stream()
+                .filter(p -> p.getStatus() == FeePayment.PaymentStatus.COMPLETED)
+                .map(FeePayment::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        invoice.setSubtotal(subtotal);
+        invoice.setConcessionAmount(concessionTotal);
+        invoice.setTotalAmount(subtotal.subtract(concessionTotal).add(invoice.getLateFeeAmount()).add(invoice.getTaxAmount()));
+        invoice.setPaidAmount(paidTotal);
+        invoice.setBalanceAmount(invoice.getTotalAmount().subtract(paidTotal));
+        
+        if (invoice.getBalanceAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            invoice.setStatus(FeeInvoice.InvoiceStatus.PAID);
+        } else if (paidTotal.compareTo(BigDecimal.ZERO) > 0) {
+            invoice.setStatus(FeeInvoice.InvoiceStatus.PARTIALLY_PAID);
+        } else if (invoice.isOverdue()) {
+            invoice.setStatus(FeeInvoice.InvoiceStatus.OVERDUE);
+        } else {
+            invoice.setStatus(FeeInvoice.InvoiceStatus.PENDING);
+        }
+        
+        invoiceRepository.save(invoice);
     }
 
     public FeePayment getPaymentById(Long id) {
@@ -179,6 +211,8 @@ public class FeePaymentService {
         }
         
         FeePayment saved = paymentRepository.save(payment);
+        
+        recalculateInvoiceAfterPayment(payment.getInvoice());
         
         auditService.logAction(currentUser.getId(), "REFUND_PAYMENT", "FeePayment", paymentId, payment, saved);
         return saved;
