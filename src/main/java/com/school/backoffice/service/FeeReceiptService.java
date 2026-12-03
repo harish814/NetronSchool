@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +87,7 @@ public class FeeReceiptService {
         
         try {
             // Create a simple multipart file for storage using a byte array
-            MultipartFile multipartFile = new org.springframework.mock.web.MockMultipartFile(
+            MultipartFile multipartFile = new MockMultipartFile(
                     "receipt.pdf", pdfBytes);
             String pdfUrl = fileStorageService.storeFile(multipartFile, "receipts/" + receipt.getStudent().getId());
             
