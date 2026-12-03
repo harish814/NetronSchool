@@ -1,0 +1,47 @@
+package com.school.backoffice.service;
+
+import com.school.backoffice.model.*;
+import com.school.backoffice.repository.*;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Validated
+@Transactional
+public class QuestionPaperService {
+    // ... existing code ...
+    
+    // Add this method to the service
+    public List<QuestionPaper> getTemplates(String subject) {
+        if (subject != null) {
+            return paperRepository.findByIsTemplateTrueAndSubject(subject);
+        }
+        return paperRepository.findByIsTemplateTrue();
+    }
+    
+    public List<QuestionPaper> getActivePapers() {
+        return paperRepository.findActivePapers(LocalDateTime.now(), QuestionPaper.PaperStatus.PUBLISHED);
+    }
+    
+    public void deletePaper(Long id, User currentUser) {
+        QuestionPaper paper = getPaperById(id);
+        paper.setDeletedAt(LocalDateTime.now());
+        paper.setDeletedBy(currentUser.getId());
+        paper.setStatus(QuestionPaper.PaperStatus.ARCHIVED);
+        paperRepository.save(paper);
+        auditService.logAction(currentUser.getId(), "DELETE", "QuestionPaper", id, paper, null);
+    }
+}

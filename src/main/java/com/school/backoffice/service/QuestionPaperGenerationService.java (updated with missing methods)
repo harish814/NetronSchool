@@ -1,0 +1,33 @@
+package com.school.backoffice.service;
+
+import com.school.backoffice.model.GeneratedQuestionPaper;
+import com.school.backoffice.model.QuestionPaperGenerationRule;
+import com.school.backoffice.repository.GeneratedQuestionPaperRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class QuestionPaperGenerationService {
+    private final GeneratedQuestionPaperRepository generatedPaperRepository;
+
+    public Page<GeneratedQuestionPaper> getGeneratedPapers(Long ruleId, Pageable pageable) {
+        if (ruleId != null) {
+            QuestionPaperGenerationRule rule = new QuestionPaperGenerationRule();
+            rule.setId(ruleId);
+            return generatedPaperRepository.findByGenerationRuleOrderByCreatedAtDesc(rule, pageable);
+        }
+        return generatedPaperRepository.findAll(pageable);
+    }
+
+    public GeneratedQuestionPaper getGeneratedPaperById(Long id) {
+        return generatedPaperRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Generated paper not found with id: " + id));
+    }
+}

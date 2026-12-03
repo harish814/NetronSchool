@@ -1,5 +1,6 @@
 package com.school.backoffice.config;
 
+import com.school.backoffice.filter.RateLimitingFilter;
 import com.school.backoffice.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +33,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final UserDetailsService userDetailsService;
+    private final RateLimitingFilter rateLimitingFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -42,12 +44,17 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                .requestMatchers("/api/questions/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
+                .requestMatchers("/api/question-papers/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
+                .requestMatchers("/api/question-paper-generation/**").hasAnyRole("ADMIN", "TEACHER")
                 .requestMatchers("/api/students/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
                 .requestMatchers("/api/teachers/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/api/classes/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
                 .requestMatchers("/api/enrollments/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
                 .requestMatchers("/api/attendance/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
                 .requestMatchers("/api/grades/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
+                .requestMatchers("/api/reports/**").hasAnyRole("ADMIN", "TEACHER", "STAFF")
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session
@@ -55,7 +62,8 @@ public class SecurityConfig {
             )
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-            .headers(headers -> headers.frameOptions(frame -> frame.disable())); // For H2 console
+            .addFilterBefore(rateLimitingFilter, JwtAuthenticationFilter.class)
+            .headers(headers -> headers.frameOptions(frame -> frame.disable()));
 
         return http.build();
     }
