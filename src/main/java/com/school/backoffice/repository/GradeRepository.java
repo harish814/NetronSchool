@@ -14,16 +14,16 @@ import java.util.List;
 public interface GradeRepository extends JpaRepository<Grade, Long> {
     List<Grade> findByStudent(Student student);
     
-    List<Grade> findByClass(Class clazz);
+    List<Grade> findByClazz(Class clazz);
     
-    List<Grade> findByStudentAndClass(Student student, Class clazz);
+    List<Grade> findByStudentAndClazz(Student student, Class clazz);
     
     List<Grade> findByType(Grade.GradeType type);
     
-    List<Grade> findByClassAndType(Class clazz, Grade.GradeType type);
+    List<Grade> findByClazzAndType(Class clazz, Grade.GradeType type);
     
     @Query("SELECT AVG(g.score / g.maxScore * 100) FROM Grade g WHERE g.student = :student AND g.clazz = :clazz")
-    Double getAveragePercentageByStudentAndClass(@Param("student") Student student, @Param("clazz") Class clazz);
+    Double getAveragePercentageByStudentAndClazz(@Param("student") Student student, @Param("clazz") Class clazz);
     
     @Query("SELECT AVG(g.score / g.maxScore * 100) FROM Grade g WHERE g.clazz = :clazz AND g.type = :type")
     Double getClassAverageByType(@Param("clazz") Class clazz, @Param("type") Grade.GradeType type);
