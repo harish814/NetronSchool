@@ -13,20 +13,20 @@ import java.util.Optional;
 
 @Repository
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
-    Optional<Enrollment> findByStudentAndClass(Student student, Class clazz);
+    Optional<Enrollment> findByStudentAndClazz(Student student, Class clazz);
     
     List<Enrollment> findByStudent(Student student);
     
-    List<Enrollment> findByClass(Class clazz);
+    List<Enrollment> findByClazz(Class clazz);
     
     List<Enrollment> findByStatus(Enrollment.EnrollmentStatus status);
     
     @Query("SELECT e FROM Enrollment e WHERE e.student.id = :studentId AND e.clazz.id = :classId")
     Optional<Enrollment> findByStudentIdAndClassId(@Param("studentId") Long studentId, @Param("classId") Long classId);
     
-    boolean existsByStudentAndClass(Student student, Class clazz);
+    boolean existsByStudentAndClazz(Student student, Class clazz);
     
-    long countByClassAndStatus(Class clazz, Enrollment.EnrollmentStatus status);
+    long countByClazzAndStatus(Class clazz, Enrollment.EnrollmentStatus status);
     
     long countByStatus(Enrollment.EnrollmentStatus status);
 }
