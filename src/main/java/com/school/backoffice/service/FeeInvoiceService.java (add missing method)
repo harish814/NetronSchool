@@ -1,0 +1,18 @@
+    // Add this method to FeeInvoiceService class
+    public Optional<FeeInvoice> findByStudentAndAcademicYearAndStructure(Student student, String academicYear, FeeStructure structure) {
+        return invoiceRepository.findByStudentAndAcademicYearAndStructure(student, academicYear, structure);
+    }
+    
+    public void cancelInvoice(Long id, String reason, User currentUser) {
+        FeeInvoice invoice = getInvoiceById(id);
+        invoice.setStatus(FeeInvoice.InvoiceStatus.CANCELLED);
+        invoice.setCancelledBy(currentUser);
+        invoice.setCancelledAt(LocalDateTime.now());
+        invoice.setCancellationReason(reason);
+        invoiceRepository.save(invoice);
+        auditService.logAction(currentUser.getId(), "CANCEL", "FeeInvoice", id, invoice, null);
+    }
+    
+    public Page<FeeInvoice> getAllInvoices(Pageable pageable) {
+        return invoiceRepository.findAll(pageable);
+    }
