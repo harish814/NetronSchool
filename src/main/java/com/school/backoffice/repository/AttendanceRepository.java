@@ -14,24 +14,24 @@ import java.util.Optional;
 
 @Repository
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
-    Optional<Attendance> findByStudentAndClassAndDate(Student student, Class clazz, LocalDate date);
+    Optional<Attendance> findByStudentAndClazzAndDate(Student student, Class clazz, LocalDate date);
     
     List<Attendance> findByStudent(Student student);
     
-    List<Attendance> findByClass(Class clazz);
+    List<Attendance> findByClazz(Class clazz);
     
-    List<Attendance> findByClassAndDate(Class clazz, LocalDate date);
+    List<Attendance> findByClazzAndDate(Class clazz, LocalDate date);
     
     List<Attendance> findByStudentAndDateBetween(Student student, LocalDate startDate, LocalDate endDate);
     
-    List<Attendance> findByClassAndDateBetween(Class clazz, LocalDate startDate, LocalDate endDate);
+    List<Attendance> findByClazzAndDateBetween(Class clazz, LocalDate startDate, LocalDate endDate);
     
     @Query("SELECT a FROM Attendance a WHERE a.student.id = :studentId AND a.clazz.id = :classId AND a.date = :date")
     Optional<Attendance> findByStudentIdAndClassIdAndDate(@Param("studentId") Long studentId, @Param("classId") Long classId, @Param("date") LocalDate date);
     
     @Query("SELECT COUNT(a) FROM Attendance a WHERE a.clazz = :clazz AND a.date = :date AND a.status = 'PRESENT'")
-    long countPresentByClassAndDate(@Param("clazz") Class clazz, @Param("date") LocalDate date);
+    long countPresentByClazzAndDate(@Param("clazz") Class clazz, @Param("date") LocalDate date);
     
     @Query("SELECT COUNT(a) FROM Attendance a WHERE a.clazz = :clazz AND a.date = :date")
-    long countTotalByClassAndDate(@Param("clazz") Class clazz, @Param("date") LocalDate date);
+    long countTotalByClazzAndDate(@Param("clazz") Class clazz, @Param("date") LocalDate date);
 }
