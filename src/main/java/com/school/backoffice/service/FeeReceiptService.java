@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -87,8 +88,7 @@ public class FeeReceiptService {
         
         try {
             // Create a simple multipart file for storage using a byte array
-            MultipartFile multipartFile = new MockMultipartFile(
-                    "receipt.pdf", pdfBytes);
+            MultipartFile multipartFile = new ByteArrayMultipartFile(pdfBytes, "receipt.pdf");
             String pdfUrl = fileStorageService.storeFile(multipartFile, "receipts/" + receipt.getStudent().getId());
             
             receipt.setPdfGenerated(true);
@@ -224,5 +224,56 @@ public class FeeReceiptService {
         
         html.append("</body></html>");
         return html.toString();
+    }
+
+    // Inner class to create MultipartFile from byte array
+    private static class ByteArrayMultipartFile implements MultipartFile {
+        private final byte[] content;
+        private final String filename;
+
+        public ByteArrayMultipartFile(byte[] content, String filename) {
+            this.content = content;
+            this.filename = filename;
+        }
+
+        @Override
+        public String getName() {
+            return "file";
+        }
+
+        @Override
+        public String getOriginalFilename() {
+            return filename;
+        }
+
+        @Override
+        public String getContentType() {
+            return "application/pdf";
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return content == null || content.length == 0;
+        }
+
+        @Override
+        public long getSize() {
+            return content.length;
+        }
+
+        @Override
+        public byte[] getBytes() throws IOException {
+            return content;
+        }
+
+        @Override
+        public java.io.InputStream getInputStream() throws IOException {
+            return new ByteArrayInputStream(content);
+        }
+
+        @Override
+        public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
+            java.nio.file.Files.write(dest.toPath(), content);
+        }
     }
 }
