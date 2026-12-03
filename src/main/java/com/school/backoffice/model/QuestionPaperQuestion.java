@@ -48,7 +48,7 @@ public class QuestionPaperQuestion {
 
     @Column(name = "is_compulsory")
     @Builder.Default
-    private Boolean isCompulsory = false.
+    private Boolean isCompulsory = false;
 
     // Override fields for specific paper instance
     @Column(name = "override_image_instruction", columnDefinition = "TEXT")
