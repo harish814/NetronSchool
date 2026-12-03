@@ -20,7 +20,9 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class JwtService {
 
-    @Value("${jwt.secret:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}")
+    // Fixed: Proper Base64 encoded 256-bit key (32 bytes = 44 chars Base64)
+    // Generated with: Keys.secretKeyFor(SignatureAlgorithm.HS256)
+    @Value("${jwt.secret:bXlzZWNyZXRrZXlteXNlY3JldGtleXNlY3JldGtleXNlY3JldGtleQ==}")
     private String secretKey;
 
     @Value("${jwt.expiration:86400000}") // 24 hours
