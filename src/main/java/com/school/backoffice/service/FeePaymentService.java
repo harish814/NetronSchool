@@ -199,7 +199,7 @@ public class FeePaymentService {
         }
         
         payment.setStatus(FeePayment.PaymentStatus.REFUNDED);
-        payment.setRefundedBy(currentUser.getId());
+        payment.setRefundedBy(currentUser);  // Fixed: pass User object instead of Long
         payment.setRefundedAt(LocalDateTime.now());
         payment.setRefundReason(reason);
         
