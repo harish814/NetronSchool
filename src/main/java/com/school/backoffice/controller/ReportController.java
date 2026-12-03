@@ -298,7 +298,8 @@ public class ReportController {
         if (classId != null) {
             Class clazz = classRepository.findById(classId)
                     .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-            records = attendanceRepository.findByClassAndDateBe(clazz, start, end);
+            // Fixed: method name is findByClazzAndDateBetween (not findByClassAndDateBetween)
+            records = attendanceRepository.findByClazzAndDateBetween(clazz, start, end);
         } else {
             // This would need a custom query for all classes
             records = new ArrayList<>();
