@@ -160,6 +160,10 @@ public class FeePaymentService {
         return paymentRepository.findByInvoiceOrderByPaymentDateDesc(invoice, pageable);
     }
 
+    public Page<FeePayment> getAllPayments(Pageable pageable) {
+        return paymentRepository.findAll(pageable);
+    }
+
     public List<FeePayment> getPaymentsByDateRange(LocalDate startDate, LocalDate endDate) {
         return paymentRepository.findByPaymentDateBetween(startDate, endDate);
     }

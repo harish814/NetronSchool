@@ -6,6 +6,7 @@ import com.school.backoffice.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -128,6 +129,20 @@ public class QuestionPaperGenerationService {
             generatedPaperRepository.save(generated);
             throw new RuntimeException("Failed to generate question paper: " + e.getMessage(), e);
         }
+    }
+
+    public Page<GeneratedQuestionPaper> getGeneratedPapers(Long ruleId, Pageable pageable) {
+        if (ruleId != null) {
+            QuestionPaperGenerationRule rule = new QuestionPaperGenerationRule();
+            rule.setId(ruleId);
+            return generatedPaperRepository.findByGenerationRuleOrderByCreatedAtDesc(rule, pageable);
+        }
+        return generatedPaperRepository.findAll(pageable);
+    }
+
+    public GeneratedQuestionPaper getGeneratedPaperById(Long id) {
+        return generatedPaperRepository.findById(id)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Generated paper not found with id: " + id));
     }
 
     private QuestionPaper buildPaperFromRule(QuestionPaperGenerationRule rule, Map<String, Object> parameters) {
