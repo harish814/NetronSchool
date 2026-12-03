@@ -26,7 +26,8 @@ public interface FeeStructureRepository extends JpaRepository<FeeStructure, Long
            "AND (fs.gradeLevel IS NULL OR fs.gradeLevel = :gradeLevel) " +
            "AND fs.applicableFrom <= :now AND (fs.applicableTo IS NULL OR fs.applicableTo >= :now) " +
            "AND fs.isActive = true " +
-           "ORDER BY fs.classEntity DESC NULLS LAST, fs.gradeLevel DESC NULLS LAST")
+           "ORDER BY CASE WHEN fs.classEntity IS NOT NULL THEN 0 ELSE 1 END, " +
+           "CASE WHEN fs.gradeLevel IS NOT NULL THEN 0 ELSE 1 END")
     List<FeeStructure> findApplicableStructures(@Param("academicYear") String academicYear,
                                                  @Param("status") FeeStructure.FeeStructureStatus status,
                                                  @Param("classId") Long classId,
