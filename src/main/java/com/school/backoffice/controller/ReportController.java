@@ -122,7 +122,7 @@ public class ReportController {
             
             if (!classGrades.isEmpty()) {
                 double avgPercentage = classGrades.stream()
-                        .mapToDouble(Grade::getPercentage)
+                        .mapToDouble(g -> g.getPercentage().doubleValue())
                         .average()
                         .orElse(0.0);
                 
@@ -186,7 +186,7 @@ public class ReportController {
         Map<Grade.GradeType, Double> averageByType = new HashMap<>();
         for (Map.Entry<Grade.GradeType, List<Grade>> entry : gradesByType.entrySet()) {
             double avg = entry.getValue().stream()
-                    .mapToDouble(Grade::getPercentage)
+                    .mapToDouble(g -> g.getPercentage().doubleValue())
                     .average()
                     .orElse(0.0);
             averageByType.put(entry.getKey(), avg);
@@ -249,14 +249,14 @@ public class ReportController {
             Map<Grade.GradeType, Double> avgByType = new HashMap<>();
             for (Map.Entry<Grade.GradeType, List<Grade>> entry : gradesByType.entrySet()) {
                 double avg = entry.getValue().stream()
-                        .mapToDouble(Grade::getPercentage)
+                        .mapToDouble(g -> g.getPercentage().doubleValue())
                         .average()
                         .orElse(0.0);
                 avgByType.put(entry.getKey(), avg);
             }
             
             double overallAvg = studentGrades.isEmpty() ? 0.0 : 
-                studentGrades.stream().mapToDouble(Grade::getPercentage).average().orElse(0.0);
+                studentGrades.stream().mapToDouble(g -> g.getPercentage().doubleValue()).average().orElse(0.0);
             
             studentSummaries.add(new StudentGradeSummary(
                 student.getId(),
