@@ -1,0 +1,10 @@
+
+### Adding New Pages
+
+1. Create a new component in `src/pages/`
+2. Add the route in `src/App.jsx`
+3. Add navigation item in `src/components/Layout.jsx`
+
+## License
+
+MIT
