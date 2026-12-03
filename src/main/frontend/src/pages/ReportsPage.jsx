@@ -34,7 +34,7 @@ export default function ReportsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Reports & Analytics</h1>
+          <h1 className="page-title">Reports &amp; Analytics</h1>
           <p className="page-subtitle">Generate and view various school reports</p>
         </div>
       </div>
