@@ -212,53 +212,53 @@ public class DataInitializer implements CommandLineRunner {
         Teacher teacher3 = teacherRepository.findByEmail("william.jackson@school.edu").orElseThrow();
         Teacher teacher4 = teacherRepository.findByEmail("lisa.white@school.edu").orElseThrow();
 
-        Class mathClass = Class.builder()
+        com.school.backoffice.model.Class mathClass = com.school.backoffice.model.Class.builder()
                 .className("Mathematics 101")
                 .description("Introduction to Algebra and Geometry")
                 .gradeLevel(10)
                 .academicYear("2023-2024")
                 .maxStudents(30)
-                .status(Class.ClassStatus.ACTIVE)
+                .status(com.school.backoffice.model.Class.ClassStatus.ACTIVE)
                 .teachers(new HashSet<>(Set.of(teacher1)))
                 .build();
 
-        Class englishClass = Class.builder()
+        com.school.backoffice.model.Class englishClass = com.school.backoffice.model.Class.builder()
                 .className("English Literature")
                 .description("Classic and Contemporary Literature Analysis")
                 .gradeLevel(10)
                 .academicYear("2023-2024")
                 .maxStudents(25)
-                .status(Class.ClassStatus.ACTIVE)
+                .status(com.school.backoffice.model.Class.ClassStatus.ACTIVE)
                 .teachers(new HashSet<>(Set.of(teacher2)))
                 .build();
 
-        Class historyClass = Class.builder()
+        com.school.backoffice.model.Class historyClass = com.school.backoffice.model.Class.builder()
                 .className("World History")
                 .description("Global Historical Events and Civilizations")
                 .gradeLevel(10)
                 .academicYear("2023-2024")
                 .maxStudents(30)
-                .status(Class.ClassStatus.ACTIVE)
+                .status(com.school.backoffice.model.Class.ClassStatus.ACTIVE)
                 .teachers(new HashSet<>(Set.of(teacher3)))
                 .build();
 
-        Class scienceClass = Class.builder()
+        com.school.backoffice.model.Class scienceClass = com.school.backoffice.model.Class.builder()
                 .className("Biology")
                 .description("Cell Biology, Genetics, and Ecology")
                 .gradeLevel(10)
                 .academicYear("2023-2024")
                 .maxStudents(28)
-                .status(Class.ClassStatus.ACTIVE)
+                .status(com.school.backoffice.model.Class.ClassStatus.ACTIVE)
                 .teachers(new HashSet<>(Set.of(teacher4)))
                 .build();
 
-        Class physicsClass = Class.builder()
+        com.school.backoffice.model.Class physicsClass = com.school.backoffice.model.Class.builder()
                 .className("Physics")
                 .description("Mechanics, Thermodynamics, and Waves")
                 .gradeLevel(11)
                 .academicYear("2023-2024")
                 .maxStudents(25)
-                .status(Class.ClassStatus.ACTIVE)
+                .status(com.school.backoffice.model.Class.ClassStatus.ACTIVE)
                 .teachers(new HashSet<>(Set.of(teacher1)))
                 .build();
 
