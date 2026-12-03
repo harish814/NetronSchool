@@ -1,0 +1,6 @@
+# Build and run with Docker Compose
+docker-compose up --build
+
+# Or build manually
+docker build -t school/backoffice:latest .
+docker run -p 8080:8080 school/backoffice:latest
