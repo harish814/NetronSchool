@@ -42,11 +42,11 @@ public class EnrollmentService {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
-        if (enrollmentRepository.existsByStudentAndClass(student, clazz)) {
+        if (enrollmentRepository.existsByStudentAndClazz(student, clazz)) {
             throw new IllegalStateException("Student already enrolled in this class");
         }
 
-        long enrolledCount = enrollmentRepository.countByClassAndStatus(clazz, Enrollment.EnrollmentStatus.ENROLLED);
+        long enrolledCount = enrollmentRepository.countByClazzAndStatus(clazz, Enrollment.EnrollmentStatus.ENROLLED);
         if (enrolledCount >= clazz.getMaxStudents()) {
             throw new IllegalStateException("Class is full. Max students: " + clazz.getMaxStudents());
         }
@@ -73,7 +73,7 @@ public class EnrollmentService {
     public List<Enrollment> getEnrollmentsByClass(Long classId) {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
-        return enrollmentRepository.findByClass(clazz);
+        return enrollmentRepository.findByClazz(clazz);
     }
 
     public List<Enrollment> getEnrollmentsByStatus(Enrollment.EnrollmentStatus status) {
@@ -116,7 +116,7 @@ public class EnrollmentService {
         Class clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
 
-        if (enrollmentRepository.existsByStudentAndClass(student, clazz)) {
+        if (enrollmentRepository.existsByStudentAndClazz(student, clazz)) {
             throw new IllegalStateException("Student already has enrollment record for this class");
         }
 
