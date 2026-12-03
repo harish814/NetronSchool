@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Backoffice - API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .endpoint { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .method { font-weight: bold; color: #2c3e50; }
+        .get { color: #27ae60; }
+        .post { color: #2980b9; }
+        button { background: #3498db; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        .response { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>School Backoffice API Test</h1>
+    <p>Backend running on <strong>http://localhost:8080</strong></p>
+    
+    <div class="endpoint">
+        <span class="method get">GET</span> <code>/actuator/health</code>
+        <button onclick="testEndpoint('/actuator/health')">Test Health</button>
+        <div id="health-response" class="response"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span> <code>/api/reports/dashboard</code>
+        <button onclick="testEndpoint('/api/reports/dashboard')">Test Dashboard</button>
+        <div id="dashboard-response" class="response"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method post">POST</span> <code>/api/auth/register</code>
+        <div>
+            <input type="text" id="reg-username" placeholder="username" value="testuser">
+            <input type="email" id="reg-email" placeholder="email" value="test@example.com">
+            <input type="password" id="reg-password" placeholder="password" value="password123">
+            <select id="reg-role">
+                <option value="STAFF">STAFF</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="TEACHER">TEACHER</option>
+            </select>
+            <button onclick="register()">Register</button>
+        </div>
+        <div id="register-response" class="response"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method post">POST</span> <code>/api/auth/login</code>
+        <div>
+            <input type="text" id="login-username" placeholder="username" value="testuser">
+            <input type="password" id="login-password" placeholder="password" value="password123">
+            <button onclick="login()">Login</button>
+        </div>
+        <div id="login-response" class="response"></div>
+    </div>
+
+    <script>
+        let authToken = '';
+
+        async function testEndpoint(url) {
+            const responseDiv = document.getElementById(url.replace(/\//g, '-') + '-response');
+            try {
+                const headers = authToken ? { 'Authorization': `Bearer ${authToken}` } : {};
+                const response = await fetch(url, { headers });
+                const data = await response.json();
+                responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">Error: ${error.message}</pre>`;
+            }
+        }
+
+        async function register() {
+            const responseDiv = document.getElementById('register-response');
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('reg-username').value,
+                        email: document.getElementById('reg-email').value,
+                        password: document.getElementById('reg-password').value,
+                        role: document.getElementById('reg-role').value
+                    })
+                });
+                const data = await response.json();
+                responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">Error: ${error.message}</pre>`;
+            }
+        }
+
+        async function login() {
+            const responseDiv = document.getElementById('login-response');
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('login-username').value,
+                        password: document.getElementById('login-password').value
+                    })
+                });
+                const data = await response.json();
+                if (data.token) {
+                    authToken = data.token;
+                    responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre><p style="color: green;">Token saved! You can now test protected endpoints.</p>`;
+                } else {
+                    responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">Error: ${error.message}</pre>`;
+            }
+        }
+    </script>
+</body>
+</html>
