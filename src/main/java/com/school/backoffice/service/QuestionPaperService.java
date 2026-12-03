@@ -136,7 +136,7 @@ public class QuestionPaperService {
         // Fix: Convert Double to BigDecimal for type consistency
         BigDecimal finalAssignedMarks = assignedMarks != null 
                 ? BigDecimal.valueOf(assignedMarks) 
-                : BigDecimal.valueOf(question.getMarks());
+                : BigDecimal.valueOf(question.getMarks().doubleValue());
         
         QuestionPaperQuestion qpq = QuestionPaperQuestion.builder()
                 .questionPaper(paper)
