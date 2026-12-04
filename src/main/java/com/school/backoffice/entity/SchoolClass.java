@@ -51,7 +51,7 @@ public class SchoolClass {
     @Builder.Default
     private Set<Enrollment> enrollments = new HashSet<>();
 
-    @OneToMany(mappedBy = "schoolClass", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schoolClazz", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<QuestionPaper> questionPapers = new HashSet<>();
 
