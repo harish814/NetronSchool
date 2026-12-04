@@ -77,6 +77,19 @@ public class FeeInvoice {
     @Builder.Default
     private Status status = Status.PENDING;
 
+    @Column(name = "concession_amount", precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal concessionAmount = BigDecimal.ZERO;
+
+    @Column(name = "late_fee_amount", precision = 10, scale = 2)
+    private BigDecimal lateFeeAmount;
+
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+
     @Column(length = 500)
     private String notes;
 
@@ -87,6 +100,15 @@ public class FeeInvoice {
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<FeePayment> payments = new ArrayList<>();
+
+    @ManyToMany
+    @JoinTable(
+        name = "invoice_concessions",
+        joinColumns = @JoinColumn(name = "invoice_id"),
+        inverseJoinColumns = @JoinColumn(name = "concession_id")
+    )
+    @Builder.Default
+    private List<FeeConcession> concessions = new ArrayList<>();
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -114,6 +136,11 @@ public class FeeInvoice {
         } else {
             this.status = Status.PENDING;
         }
+    }
+
+    public boolean isOverdue() {
+        return dueDate.isBefore(LocalDate.now()) && 
+               (status == Status.PENDING || status == Status.PARTIALLY_PAID);
     }
 
     public enum Status {
