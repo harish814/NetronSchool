@@ -16,6 +16,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     
     Optional<Student> findByStudentId(String studentId);
     
+    boolean existsByEmail(String email);
+    
+    boolean existsByStudentId(String studentId);
+    
     List<Student> findByStatus(Student.StudentStatus status);
     
     @Query("SELECT s FROM Student s WHERE LOWER(s.firstName) LIKE LOWER(CONCAT('%', :name, '%')) " +
