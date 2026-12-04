@@ -1,94 +1,83 @@
 package com.school.backoffice.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Entity
 @Table(name = "fee_invoices", indexes = {
-    @Index(name = "idx_fee_invoice_student", columnList = "student_id"),
-    @Index(name = "idx_fee_invoice_status", columnList = "status"),
-    @Index(name = "idx_fee_invoice_due_date", columnList = "due_date"),
-    @Index(name = "idx_fee_invoice_invoice_number", columnList = "invoice_number", unique = true),
-    @Index(name = "idx_fee_invoice_academic_year", columnList = "academicYear")
+    @Index(name = "idx_invoice_number", columnList = "invoiceNumber", unique = true),
+    @Index(name = "idx_invoice_student", columnList = "student_id"),
+    @Index(name = "idx_invoice_class", columnList = "class_id"),
+    @Index(name = "idx_invoice_status", columnList = "status"),
+    @Index(name = "idx_invoice_due_date", columnList = "dueDate"),
+    @Index(name = "idx_invoice_date", columnList = "invoiceDate")
 })
+@EntityListeners(AuditingEntityListener.class)
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(exclude = {"items", "payments", "concessions"})
 public class FeeInvoice {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Long id;
 
-    @NotBlank(message = "Invoice number is required")
-    @Size(max = 50)
-    @Column(name = "invoice_number", nullable = false, unique = true)
+    @NotBlank
+    @Column(name = "invoice_number", nullable = false, unique = true, length = 50)
     private String invoiceNumber;
 
-    @NotNull(message = "Student is required")
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "class_id")
-    private Class classEntity;
+    private Clazz classEntity;
 
-    @NotNull(message = "Academic year is required")
-    @Size(max = 20)
-    @Column(name = "academic_year", nullable = false)
-    private String academicYear;
-
+    @NotNull
     @Column(name = "invoice_date", nullable = false)
-    private LocalDate invoiceDate = LocalDate.now();
+    private LocalDate invoiceDate;
 
+    @NotNull
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private InvoiceStatus status = InvoiceStatus.PENDING;
+    @PositiveOrZero
+    @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalAmount;
 
-    @Column(name = "subtotal", precision = 12, scale = 2)
-    private BigDecimal subtotal = BigDecimal.ZERO;
-
-    @Column(name = "concession_amount", precision = 12, scale = 2)
-    private BigDecimal concessionAmount = BigDecimal.ZERO;
-
-    @Column(name = "tax_amount", precision = 12, scale = 2)
-    private BigDecimal taxAmount = BigDecimal.ZERO;
-
-    @Column(name = "late_fee_amount", precision = 12, scale = 2)
-    private BigDecimal lateFeeAmount = BigDecimal.ZERO;
-
-    @Column(name = "total_amount", precision = 12, scale = 2)
-    private BigDecimal totalAmount = BigDecimal.ZERO;
-
-    @Column(name = "paid_amount", precision = 12, scale = 2)
+    @PositiveOrZero
+    @Column(name = "paid_amount", precision = 10, scale = 2)
+    @Builder.Default
     private BigDecimal paidAmount = BigDecimal.ZERO;
 
-    @Column(name = "balance_amount", precision = 12, scale = 2)
+    @PositiveOrZero
+    @Column(name = "balance_amount", precision = 10, scale = 2)
+    @Builder.Default
     private BigDecimal balanceAmount = BigDecimal.ZERO;
 
-    @Column(name = "currency", length = 3)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     @Builder.Default
-    private String currency = "INR";
+    private Status status = Status.PENDING;
 
-    @Column(name = "notes", columnDefinition = "TEXT")
+    @Column(length = 500)
     private String notes;
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -97,44 +86,37 @@ public class FeeInvoice {
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private Set<FeePayment> payments = new HashSet<>();
+    private List<FeePayment> payments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private Set<FeeConcession> concessions = new HashSet<>();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "generated_by")
-    private User generatedBy;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cancelled_by")
-    private User cancelledBy;
-
-    @Column(name = "cancelled_at")
-    private LocalDateTime cancelledAt;
-
-    @Column(name = "cancellation_reason")
-    private String cancellationReason;
-
-    @CreationTimestamp
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+    @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public enum InvoiceStatus {
-        DRAFT, PENDING, PARTIALLY_PAID, PAID, OVERDUE, CANCELLED, REFUNDED
+    public void calculateTotals() {
+        this.totalAmount = items.stream()
+            .map(FeeInvoiceItem::getLineTotal)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.balanceAmount = this.totalAmount.subtract(this.paidAmount);
+        updateStatus();
     }
 
-    public boolean isOverdue() {
-        return status != InvoiceStatus.PAID && status != InvoiceStatus.CANCELLED 
-                && LocalDate.now().isAfter(dueDate);
+    public void updateStatus() {
+        if (balanceAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            this.status = Status.PAID;
+        } else if (paidAmount.compareTo(BigDecimal.ZERO) > 0) {
+            this.status = Status.PARTIALLY_PAID;
+        } else if (dueDate.isBefore(LocalDate.now())) {
+            this.status = Status.OVERDUE;
+        } else {
+            this.status = Status.PENDING;
+        }
     }
 
-    public BigDecimal getOutstandingAmount() {
-        return totalAmount.subtract(paidAmount);
+    public enum Status {
+        PENDING, PARTIALLY_PAID, PAID, OVERDUE, CANCELLED, REFUNDED
     }
 }
