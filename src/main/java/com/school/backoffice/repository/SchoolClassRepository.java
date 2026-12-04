@@ -13,7 +13,8 @@ import java.util.Optional;
 public interface SchoolClassRepository extends JpaRepository<SchoolClass, Long> {
 
     Optional<SchoolClass> findByCode(String code);
-
+    
+    boolean existsByCode(String code);
     
     List<SchoolClass> findByStatus(SchoolClass.ClassStatus status);
     
