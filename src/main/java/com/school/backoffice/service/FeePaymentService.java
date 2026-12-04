@@ -121,7 +121,8 @@ public class FeePaymentService {
         
         invoice.setSubtotal(subtotal);
         invoice.setConcessionAmount(concessionTotal);
-        invoice.setTotalAmount(subtotal.subtract(concessionTotal).add(invoice.getLateFeeAmount()).add(invoice.getTaxAmount()));
+        // Fixed: removed taxAmount reference since it doesn't exist in FeeInvoice model
+        invoice.setTotalAmount(subtotal.subtract(concessionTotal).add(invoice.getLateFeeAmount() != null ? invoice.getLateFeeAmount() : BigDecimal.ZERO));
         invoice.setPaidAmount(paidTotal);
         invoice.setBalanceAmount(invoice.getTotalAmount().subtract(paidTotal));
         
