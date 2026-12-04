@@ -36,9 +36,11 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
            "OR LOWER(qp.subject) LIKE LOWER(CONCAT('%', :search, '%'))")
     Page<QuestionPaper> searchByTitleOrSubject(@Param("search") String search, Pageable pageable);
     
-    long countByTeacherIdAndStatus(Long teacherId, QuestionPaper.QuestionPaperStatus status);
+    @Query("SELECT COUNT(qp) FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId AND qp.status = :status")
+    long countByTeacherIdAndStatus(@Param("teacherId") Long teacherId, @Param("status") QuestionPaper.QuestionPaperStatus status);
     
-    long countBySchoolclassIdAndStatus(Long classId, QuestionPaper.QuestionPaperStatus status);
+    @Query("SELECT COUNT(qp) FROM QuestionPaper qp WHERE qp.schoolclass.id = :classId AND qp.status = :status")
+    long countBySchoolclassIdAndStatus(@Param("classId") Long classId, @Param("status") QuestionPaper.QuestionPaperStatus status);
     
     @Query("SELECT qp FROM QuestionPaper qp LEFT JOIN FETCH qp.questions q LEFT JOIN FETCH q.images " +
            "WHERE qp.id = :id")
