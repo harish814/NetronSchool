@@ -55,6 +55,17 @@ public class FeeStructure {
     @Builder.Default
     private Boolean isActive = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    @Builder.Default
+    private FeeStructureStatus status = FeeStructureStatus.DRAFT;
+
+    @Column(name = "applicable_from")
+    private LocalDateTime applicableFrom;
+
+    @Column(name = "applicable_to")
+    private LocalDateTime applicableTo;
+
     @OneToMany(mappedBy = "feeStructure", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<FeeStructureItem> items = new ArrayList<>();
@@ -71,5 +82,9 @@ public class FeeStructure {
         this.totalAmount = items.stream()
             .map(FeeStructureItem::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public enum FeeStructureStatus {
+        DRAFT, ACTIVE, INARCHIVED, EXPIRED
     }
 }
