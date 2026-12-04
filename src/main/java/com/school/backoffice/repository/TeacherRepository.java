@@ -16,6 +16,10 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long> {
     
     Optional<Teacher> findByEmployeeId(String employeeId);
     
+    boolean existsByEmail(String email);
+    
+    boolean existsByEmployeeId(String employeeId);
+    
     List<Teacher> findByStatus(Teacher.TeacherStatus status);
     
     @Query("SELECT t FROM Teacher t WHERE LOWER(t.firstName) LIKE LOWER(CONCAT('%', :name, '%')) " +
