@@ -24,6 +24,7 @@ public class FeeService {
 
     private final FeeInvoiceRepository invoiceRepository;
     private final FeePaymentRepository paymentRepository;
+    private final FeePaymentService paymentService;
     private final FeeComponentRepository componentRepository;
     private final FeeConcessionRepository concessionRepository;
     private final FeeStructureRepository structureRepository;
@@ -80,28 +81,10 @@ public class FeeService {
             List.of(FeeInvoice.Status.PENDING, FeeInvoice.Status.PARTIALLY_PAID));
     }
 
-    // Payment operations
+    // Payment operations - delegate to FeePaymentService
     public FeePayment recordPayment(FeePayment payment) {
-        if (paymentRepository.existsByReceiptNumber(payment.getReceiptNumber())) {
-            throw BusinessException.conflict("Receipt number already exists");
-        }
-
-        FeeInvoice invoice = invoiceRepository.findById(payment.getInvoice().getId())
-            .orElseThrow(() -> BusinessException.notFound("Invoice not found"));
-
-        payment.setInvoice(invoice);
-        payment.setStudent(invoice.getStudent());
-        payment.setPaymentDate(LocalDate.now());
-        payment.setStatus(FeePayment.PaymentStatus.COMPLETED);
-
-        FeePayment savedPayment = paymentRepository.save(payment);
-
-        // Update invoice paid amount
-        invoice.setPaidAmount(invoice.getPaidAmount().add(payment.getAmount()));
-        invoice.calculateTotals();
-        invoiceRepository.save(invoice);
-
-        return savedPayment;
+        return paymentService.recordPayment(payment.getInvoice().getId(), payment, payment.getReceivedBy() != null ? 
+            new User() {{ setId(payment.getReceivedBy()); }} : null);
     }
 
     public void deletePayment(Long id) {
