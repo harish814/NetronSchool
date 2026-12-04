@@ -56,6 +56,10 @@ public class Teacher {
     @Column(name = "subject")
     private Set<String> subjects = new HashSet<>();
 
+    @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<QuestionPaper> questionPapers = new HashSet<>();
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
