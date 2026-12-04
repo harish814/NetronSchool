@@ -1,7 +1,7 @@
 package com.school.backoffice.repository;
 
 import com.school.backoffice.model.FeeStructure;
-import com.school.backoffice.model.Class;
+import com.school.backoffice.model.Clazz;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,7 +17,7 @@ import java.util.Optional;
 public interface FeeStructureRepository extends JpaRepository<FeeStructure, Long> {
     Page<FeeStructure> findByAcademicYearAndStatus(String academicYear, FeeStructure.FeeStructureStatus status, Pageable pageable);
     
-    List<FeeStructure> findByClassEntityAndAcademicYearAndStatus(Class classEntity, String academicYear, FeeStructure.FeeStructureStatus status);
+    List<FeeStructure> findByClassEntityAndAcademicYearAndStatus(Clazz classEntity, String academicYear, FeeStructure.FeeStructureStatus status);
     
     List<FeeStructure> findByGradeLevelAndAcademicYearAndStatus(Integer gradeLevel, String academicYear, FeeStructure.FeeStructureStatus status);
     
@@ -34,4 +34,11 @@ public interface FeeStructureRepository extends JpaRepository<FeeStructure, Long
                                                  @Param("now") LocalDateTime now);
     
     Optional<FeeStructure> findByNameAndAcademicYear(String name, String academicYear);
+
+    // Methods expected by FeeService - using classEntity.id since field is classEntity
+    @Query("SELECT fs FROM FeeStructure fs WHERE fs.classEntity.id = :classId AND fs.academicYear = :academicYear AND fs.isActive = true")
+    Optional<FeeStructure> findByClassIdAndAcademicYearAndIsActiveTrue(@Param("classId") Long classId, @Param("academicYear") String academicYear);
+
+    @Query("SELECT fs FROM FeeStructure fs WHERE fs.classEntity.id = :classId")
+    List<FeeStructure> findByClassId(@Param("classId") Long classId);
 }
