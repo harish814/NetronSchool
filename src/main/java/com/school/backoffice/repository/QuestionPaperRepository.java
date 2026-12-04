@@ -16,21 +16,21 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
 
     List<QuestionPaper> findByTeacherId(Long teacherId);
     
-    List<QuestionPaper> findBySchoolClazzId(Long clazzId);
+    List<QuestionPaper> findBySchoolclassId(Long classId);
     
     List<QuestionPaper> findByTeacherIdAndStatus(Long teacherId, QuestionPaper.QuestionPaperStatus status);
     
-    List<QuestionPaper> findBySchoolClazzIdAndStatus(Long clazzId, QuestionPaper.QuestionPaperStatus status);
+    List<QuestionPaper> findBySchoolclassIdAndStatus(Long classId, QuestionPaper.QuestionPaperStatus status);
     
-    @Query("SELECT qp FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId AND qp.schoolClazz.id = :clazzId")
-    List<QuestionPaper> findByTeacherIdAndSchoolClazzId(@Param("teacherId") Long teacherId, @Param("clazzId") Long clazzId);
+    @Query("SELECT qp FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId AND qp.schoolclass.id = :classId")
+    List<QuestionPaper> findByTeacherIdAndSchoolclassId(@Param("teacherId") Long teacherId, @Param("classId") Long classId);
     
     @Query("SELECT qp FROM QuestionPaper qp WHERE qp.subject = :subject AND qp.academicYear = :academicYear")
     List<QuestionPaper> findBySubjectAndAcademicYear(@Param("subject") String subject, @Param("academicYear") String academicYear);
     
     Page<QuestionPaper> findByTeacherId(Long teacherId, Pageable pageable);
     
-    Page<QuestionPaper> findBySchoolClazzId(Long clazzId, Pageable pageable);
+    Page<QuestionPaper> findBySchoolclassId(Long classId, Pageable pageable);
     
     @Query("SELECT qp FROM QuestionPaper qp WHERE LOWER(qp.title) LIKE LOWER(CONCAT('%', :search, '%')) " +
            "OR LOWER(qp.subject) LIKE LOWER(CONCAT('%', :search, '%'))")
@@ -38,7 +38,7 @@ public interface QuestionPaperRepository extends JpaRepository<QuestionPaper, Lo
     
     long countByTeacherIdAndStatus(Long teacherId, QuestionPaper.QuestionPaperStatus status);
     
-    long countBySchoolClazzIdAndStatus(Long clazzId, QuestionPaper.QuestionPaperStatus status);
+    long countBySchoolclassIdAndStatus(Long classId, QuestionPaper.QuestionPaperStatus status);
     
     @Query("SELECT qp FROM QuestionPaper qp LEFT JOIN FETCH qp.questions q LEFT JOIN FETCH q.images " +
            "WHERE qp.id = :id")
