@@ -63,6 +63,11 @@ public class FeeInvoice {
     private BigDecimal totalAmount;
 
     @PositiveOrZero
+    @Column(name = "subtotal", precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal subtotal = BigDecimal.ZERO;
+
+    @PositiveOrZero
     @Column(name = "paid_amount", precision = 10, scale = 2)
     @Builder.Default
     private BigDecimal paidAmount = BigDecimal.ZERO;
@@ -119,9 +124,10 @@ public class FeeInvoice {
     private LocalDateTime updatedAt;
 
     public void calculateTotals() {
-        this.totalAmount = items.stream()
+        this.subtotal = items.stream()
             .map(FeeInvoiceItem::getLineTotal)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalAmount = this.subtotal.subtract(this.concessionAmount).add(this.lateFeeAmount != null ? this.lateFeeAmount : BigDecimal.ZERO);
         this.balanceAmount = this.totalAmount.subtract(this.paidAmount);
         updateStatus();
     }
