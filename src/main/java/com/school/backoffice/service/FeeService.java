@@ -34,7 +34,7 @@ public class FeeService {
     // Invoice operations
     public FeeInvoice createInvoice(FeeInvoice invoice) {
         if (invoiceRepository.existsByInvoiceNumber(invoice.getInvoiceNumber())) {
-            throw BusinessException.conflict("Invoice number already exists");
+            throw BusinessException.alreadyExists("Invoice", "invoice number", invoice.getInvoiceNumber());
         }
         invoice.calculateTotals();
         return invoiceRepository.save(invoice);
@@ -42,7 +42,7 @@ public class FeeService {
 
     public FeeInvoice updateInvoice(Long id, FeeInvoice invoiceDetails) {
         FeeInvoice invoice = invoiceRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Invoice not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Invoice", id));
 
         invoice.setDueDate(invoiceDetails.getDueDate());
         invoice.setNotes(invoiceDetails.getNotes());
@@ -55,14 +55,14 @@ public class FeeService {
 
     public void deleteInvoice(Long id) {
         FeeInvoice invoice = invoiceRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Invoice not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Invoice", id));
         invoiceRepository.delete(invoice);
     }
 
     @Transactional(readOnly = true)
     public FeeInvoice getInvoiceById(Long id) {
         return invoiceRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Invoice not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Invoice", id));
     }
 
     @Transactional(readOnly = true)
@@ -89,7 +89,7 @@ public class FeeService {
 
     public void deletePayment(Long id) {
         FeePayment payment = paymentRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Payment not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Payment", id));
 
         FeeInvoice invoice = payment.getInvoice();
         invoice.setPaidAmount(invoice.getPaidAmount().subtract(payment.getAmount()));
@@ -143,7 +143,7 @@ public class FeeService {
 
     public FeeComponent updateComponent(Long id, FeeComponent componentDetails) {
         FeeComponent component = componentRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Fee component not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Fee component", id));
         component.setName(componentDetails.getName());
         component.setDescription(componentDetails.getDescription());
         component.setType(componentDetails.getType());
@@ -175,7 +175,7 @@ public class FeeService {
 
     public FeeConcession updateConcession(Long id, FeeConcession concessionDetails) {
         FeeConcession concession = concessionRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Concession not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Concession", id));
         concession.setType(concessionDetails.getType());
         concession.setDiscountPercentage(concessionDetails.getDiscountPercentage());
         concession.setDiscountAmount(concessionDetails.getDiscountAmount());
@@ -203,7 +203,7 @@ public class FeeService {
 
     public FeeStructure updateStructure(Long id, FeeStructure structureDetails) {
         FeeStructure structure = structureRepository.findById(id)
-            .orElseThrow(() -> BusinessException.notFound("Fee structure not found with id: " + id));
+            .orElseThrow(() -> BusinessException.notFound("Fee structure", id));
         structure.setName(structureDetails.getName());
         structure.setClassEntity(structureDetails.getClassEntity());
         structure.setAcademicYear(structureDetails.getAcademicYear());
