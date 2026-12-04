@@ -1,2 +1,0 @@
-    @Query("SELECT i FROM FeeInvoice i WHERE i.student = :student AND i.academicYear = :academicYear AND i.classEntity = :structure")
-    Optional<FeeInvoice> findByStudentAndAcademicYearAndStructure(@Param("student") Student student, @Param("academicYear") String academicYear, @Param("structure") FeeStructure structure);

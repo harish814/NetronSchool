@@ -1,8 +1,0 @@
-# Check recent commits
-git log --oneline -10
-
-# Revert to a specific commit (replace with yesterday's commit hash)
-git reset --hard <yesterday-commit-hash>
-
-# Or revert the last commit
-git revert HEAD
