@@ -220,7 +220,7 @@ public class FeeInvoiceService {
     }
 
     private void applyConcessions(FeeInvoice invoice, Student student) {
-        List<FeeConcession> concessions = concessionRepository.findByStudentAndValidFromBeforeAndValidToAfter(student, LocalDate.now());
+        List<FeeConcession> concessions = concessionRepository.findByStudentAndValidDate(student, LocalDate.now());
         
         for (FeeConcession concession : concessions) {
             if (concession.isValidForDate(LocalDate.now())) {
