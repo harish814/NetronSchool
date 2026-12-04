@@ -2,7 +2,6 @@ package com.school.backoffice.service;
 
 import com.school.backoffice.audit.AuditService;
 import com.school.backoffice.model.*;
-import com.school.backoffice.model.Class;
 import com.school.backoffice.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +33,7 @@ public class FeeInvoiceService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found with id: " + studentId));
         
-        Class studentClass = student.getClasses().stream()
+        Clazz studentClass = student.getClasses().stream()
                 .filter(c -> c.getAcademicYear().equals(academicYear))
                 .findFirst()
                 .orElse(null);
@@ -70,9 +69,7 @@ public class FeeInvoiceService {
                 .academicYear(academicYear)
                 .invoiceDate(LocalDate.now())
                 .dueDate(calculateDueDate(structure))
-                .status(FeeInvoice.InvoiceStatus.PENDING)
-                .currency(structure.getCurrency())
-                .generatedBy(currentUser)
+                .status(FeeInvoice.Status.PENDING)
                 .build();
         
         BigDecimal subtotal = BigDecimal.ZERO;
@@ -93,7 +90,6 @@ public class FeeInvoiceService {
             subtotal = subtotal.add(item.getLineTotal());
         }
         
-        invoice.setSubtotal(subtotal);
         invoice.setTotalAmount(subtotal);
         invoice.setBalanceAmount(subtotal);
         
@@ -107,7 +103,7 @@ public class FeeInvoiceService {
     public List<FeeInvoice> bulkGenerateInvoices(String academicYear, Long classId, User currentUser) {
         List<Student> students;
         if (classId != null) {
-            Class clazz = classRepository.findById(classId)
+            Clazz clazz = classRepository.findById(classId)
                     .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
             students = new ArrayList<>(clazz.getStudents());
         } else {
@@ -142,20 +138,20 @@ public class FeeInvoiceService {
         return invoiceRepository.findByStudentOrderByInvoiceDateDesc(student, pageable);
     }
 
-    public Page<FeeInvoice> getInvoicesByClass(Long classId, String academicYear, FeeInvoice.InvoiceStatus status, Pageable pageable) {
-        Class clazz = classRepository.findById(classId)
+    public Page<FeeInvoice> getInvoicesByClass(Long classId, String academicYear, FeeInvoice.Status status, Pageable pageable) {
+        Clazz clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new EntityNotFoundException("Class not found with id: " + classId));
         return invoiceRepository.findByClassEntityAndAcademicYearAndStatus(clazz, academicYear, status, pageable);
     }
 
     public List<FeeInvoice> getPendingInvoicesByStudent(Long studentId) {
         return invoiceRepository.findPendingInvoicesByStudent(studentId, 
-                List.of(FeeInvoice.InvoiceStatus.PENDING, FeeInvoice.InvoiceStatus.PARTIALLY_PAID, FeeInvoice.InvoiceStatus.OVERDUE));
+                List.of(FeeInvoice.Status.PENDING, FeeInvoice.Status.PARTIALLY_PAID, FeeInvoice.Status.OVERDUE));
     }
 
-    public FeeInvoice updateInvoiceStatus(Long id, FeeInvoice.InvoiceStatus status, User currentUser) {
+    public FeeInvoice updateInvoiceStatus(Long id, FeeInvoice.Status status, User currentUser) {
         FeeInvoice invoice = getInvoiceById(id);
-        FeeInvoice.InvoiceStatus oldStatus = invoice.getStatus();
+        FeeInvoice.Status oldStatus = invoice.getStatus();
         invoice.setStatus(status);
         invoice.setUpdatedAt(LocalDateTime.now());
         
@@ -176,24 +172,22 @@ public class FeeInvoiceService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
         BigDecimal paidTotal = invoice.getPayments().stream()
-                .filter(p -> p.getStatus() == FeePayment.PaymentStatus.COMPLETED)
+                .filter(p -> p.getStatus() == FeePayment.Status.COMPLETED)
                 .map(FeePayment::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         
-        invoice.setSubtotal(subtotal);
-        invoice.setConcessionAmount(concessionTotal);
-        invoice.setTotalAmount(subtotal.subtract(concessionTotal).add(invoice.getLateFeeAmount()).add(invoice.getTaxAmount()));
+        invoice.setTotalAmount(subtotal.subtract(concessionTotal));
         invoice.setPaidAmount(paidTotal);
         invoice.setBalanceAmount(invoice.getTotalAmount().subtract(paidTotal));
         
         if (invoice.getBalanceAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PAID);
+            invoice.setStatus(FeeInvoice.Status.PAID);
         } else if (paidTotal.compareTo(BigDecimal.ZERO) > 0) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PARTIALLY_PAID);
+            invoice.setStatus(FeeInvoice.Status.PARTIALLY_PAID);
         } else if (invoice.isOverdue()) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.OVERDUE);
+            invoice.setStatus(FeeInvoice.Status.OVERDUE);
         } else {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PENDING);
+            invoice.setStatus(FeeInvoice.Status.PENDING);
         }
         
         invoiceRepository.save(invoice);
@@ -201,18 +195,18 @@ public class FeeInvoiceService {
 
     public void applyLateFees() {
         List<FeeInvoice> overdueInvoices = invoiceRepository.findByStatusAndDueDateBefore(
-                FeeInvoice.InvoiceStatus.PENDING, LocalDate.now());
+                FeeInvoice.Status.PENDING, LocalDate.now());
         overdueInvoices.addAll(invoiceRepository.findByStatusAndDueDateBefore(
-                FeeInvoice.InvoiceStatus.PARTIALLY_PAID, LocalDate.now()));
+                FeeInvoice.Status.PARTIALLY_PAID, LocalDate.now()));
         
         for (FeeInvoice invoice : overdueInvoices) {
-            if (invoice.getLateFeeAmount().compareTo(BigDecimal.ZERO) == 0) {
+            if (invoice.getLateFeeAmount() == null || invoice.getLateFeeAmount().compareTo(BigDecimal.ZERO) == 0) {
                 BigDecimal lateFee = calculateLateFee(invoice);
                 if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
                     invoice.setLateFeeAmount(lateFee);
                     invoice.setTotalAmount(invoice.getTotalAmount().add(lateFee));
                     invoice.setBalanceAmount(invoice.getBalanceAmount().add(lateFee));
-                    invoice.setStatus(FeeInvoice.InvoiceStatus.OVERDUE);
+                    invoice.setStatus(FeeInvoice.Status.OVERDUE);
                     invoiceRepository.save(invoice);
                 }
             }
@@ -241,7 +235,7 @@ public class FeeInvoiceService {
             }
         }
         
-        invoice.setTotalAmount(invoice.getSubtotal().subtract(invoice.getConcessionAmount()).add(invoice.getTaxAmount()));
+        invoice.setTotalAmount(invoice.getTotalAmount().subtract(invoice.getConcessionAmount()));
         invoice.setBalanceAmount(invoice.getTotalAmount());
     }
 
@@ -305,10 +299,9 @@ public class FeeInvoiceService {
     
     public void cancelInvoice(Long id, String reason, User currentUser) {
         FeeInvoice invoice = getInvoiceById(id);
-        invoice.setStatus(FeeInvoice.InvoiceStatus.CANCELLED);
-        invoice.setCancelledBy(currentUser);
-        invoice.setCancelledAt(LocalDateTime.now());
+        invoice.setStatus(FeeInvoice.Status.CANCELLED);
         invoice.setCancellationReason(reason);
+        invoice.setCancelledAt(LocalDateTime.now());
         invoiceRepository.save(invoice);
         auditService.logAction(currentUser.getId(), "CANCEL", "FeeInvoice", id, invoice, null);
     }
