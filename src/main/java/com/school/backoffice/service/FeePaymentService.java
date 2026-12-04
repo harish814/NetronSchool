@@ -126,13 +126,13 @@ public class FeePaymentService {
         invoice.setBalanceAmount(invoice.getTotalAmount().subtract(paidTotal));
         
         if (invoice.getBalanceAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PAID);
+            invoice.setStatus(FeeInvoice.Status.PAID);
         } else if (paidTotal.compareTo(BigDecimal.ZERO) > 0) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PARTIALLY_PAID);
+            invoice.setStatus(FeeInvoice.Status.PARTIALLY_PAID);
         } else if (invoice.isOverdue()) {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.OVERDUE);
+            invoice.setStatus(FeeInvoice.Status.OVERDUE);
         } else {
-            invoice.setStatus(FeeInvoice.InvoiceStatus.PENDING);
+            invoice.setStatus(FeeInvoice.Status.PENDING);
         }
         
         invoiceRepository.save(invoice);
