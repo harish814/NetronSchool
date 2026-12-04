@@ -21,7 +21,7 @@ public class SchoolClass {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long schoolClassId;
 
     @Column(nullable = false, length = 100)
     private String name;

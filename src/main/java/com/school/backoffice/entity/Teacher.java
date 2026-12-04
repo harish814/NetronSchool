@@ -22,7 +22,7 @@ public class Teacher {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long teacherId;
 
     @Column(nullable = false, length = 100)
     private String firstName;

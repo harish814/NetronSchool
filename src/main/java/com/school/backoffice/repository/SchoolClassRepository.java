@@ -20,11 +20,11 @@ public interface SchoolClassRepository extends JpaRepository<SchoolClass, Long> 
     
     List<SchoolClass> findByAcademicYear(String academicYear);
     
-    List<SchoolClass> findByTeacherId(Long teacherId);
-    
+    List<SchoolClass> findByTeacherTeacherId(Long teacherId);
+
     @Query("SELECT c FROM SchoolClass c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) " +
            "OR LOWER(c.code) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<SchoolClass> searchByNameOrCode(@Param("name") String name);
     
-    long countByTeacherId(Long teacherId);
+    long countByTeacherTeacherId(Long teacherId);
 }

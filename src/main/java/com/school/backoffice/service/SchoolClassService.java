@@ -26,9 +26,9 @@ public class SchoolClassService {
             throw new IllegalArgumentException("Class code already exists: " + schoolClass.getCode());
         }
         
-        if (schoolClass.getTeacher() != null && schoolClass.getTeacher().getId() != null) {
-            Teacher teacher = teacherRepository.findById(schoolClass.getTeacher().getId())
-                    .orElseThrow(() -> new IllegalArgumentException("Teacher not found with id: " + schoolClass.getTeacher().getId()));
+        if (schoolClass.getTeacher() != null && schoolClass.getTeacher().getTeacherId() != null) {
+            Teacher teacher = teacherRepository.findById(schoolClass.getTeacher().getTeacherId())
+                    .orElseThrow(() -> new IllegalArgumentException("Teacher not found with id: " + schoolClass.getTeacher().getTeacherId()));
             schoolClass.setTeacher(teacher);
         }
         
@@ -56,7 +56,7 @@ public class SchoolClassService {
     }
 
     public List<SchoolClass> getClassesByTeacherId(Long teacherId) {
-        return classRepository.findByTeacherId(teacherId);
+        return classRepository.findByTeacherTeacherId(teacherId);
     }
 
     public List<SchoolClass> searchClasses(String query) {
@@ -79,9 +79,9 @@ public class SchoolClassService {
         schoolClass.setMaxStudents(classDetails.getMaxStudents());
         schoolClass.setStatus(classDetails.getStatus());
         
-        if (classDetails.getTeacher() != null && classDetails.getTeacher().getId() != null) {
-            Teacher teacher = teacherRepository.findById(classDetails.getTeacher().getId())
-                    .orElseThrow(() -> new IllegalArgumentException("Teacher not found with id: " + classDetails.getTeacher().getId()));
+        if (classDetails.getTeacher() != null && classDetails.getTeacher().getTeacherId() != null) {
+            Teacher teacher = teacherRepository.findById(classDetails.getTeacher().getTeacherId())
+                    .orElseThrow(() -> new IllegalArgumentException("Teacher not found with id: " + classDetails.getTeacher().getTeacherId()));
             schoolClass.setTeacher(teacher);
         } else {
             schoolClass.setTeacher(null);
