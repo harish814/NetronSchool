@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "clazzes")
+@Table(name = "classes")
 @EntityListeners(AuditingEntityListener.class)
 @Data
 @NoArgsConstructor
@@ -21,7 +21,7 @@ public class SchoolClass {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "school_clazz_id")
+    @Column(name = "school_class_id")
     private Long id;
 
     @Column(nullable = false, length = 100)
