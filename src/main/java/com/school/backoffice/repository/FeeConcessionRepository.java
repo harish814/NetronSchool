@@ -23,4 +23,7 @@ public interface FeeConcessionRepository extends JpaRepository<FeeConcession, Lo
     List<FeeConcession> findByStatusAndValidToBefore(FeeConcession.ConcessionStatus status, LocalDate date);
     
     List<FeeConcession> findByTypeAndStatus(FeeConcession.ConcessionType type, FeeConcession.ConcessionStatus status);
+
+    // Missing method for FeeService
+    List<FeeConcession> findByStudentId(Long studentId);
 }

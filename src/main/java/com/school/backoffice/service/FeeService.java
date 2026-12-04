@@ -126,7 +126,7 @@ public class FeeService {
             .reduce(0L, Long::sum);
 
         // Get daily collection data
-        List<Object[]> daily = paymentRepository.getDailyCollection(startDate, endDate);
+        List<Object[]> daily = paymentRepository.getDailyCollection(startDate, endDate, FeePayment.PaymentStatus.COMPLETED);
 
         return new CollectionReport(
             totalCollected != null ? totalCollected : BigDecimal.ZERO,

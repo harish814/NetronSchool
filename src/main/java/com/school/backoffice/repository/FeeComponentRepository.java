@@ -12,4 +12,7 @@ public interface FeeComponentRepository extends JpaRepository<FeeComponent, Long
     List<FeeComponent> findByFeeStructureOrderByDisplayOrderAsc(FeeStructure feeStructure);
     
     List<FeeComponent> findByFeeStructureAndType(FeeStructure feeStructure, FeeComponent.FeeComponentType type);
+
+    // Missing method for FeeService
+    List<FeeComponent> findByIsActiveTrue();
 }

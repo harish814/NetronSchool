@@ -35,4 +35,20 @@ public interface FeePaymentRepository extends JpaRepository<FeePayment, Long> {
     
     @Query("SELECT COUNT(p) FROM FeePayment p WHERE p.paymentDate = :date AND p.status = :status")
     long countByDateAndStatus(@Param("date") LocalDate date, @Param("status") FeePayment.PaymentStatus status);
+
+    // Missing methods for FeeService
+    @Query("SELECT p FROM FeePayment p " +
+           "WHERE (:search IS NULL OR p.receiptNumber LIKE %:search% OR p.transactionReference LIKE %:search% " +
+           "OR p.student.firstName LIKE %:search% OR p.student.lastName LIKE %:search% OR p.student.email LIKE %:search%) " +
+           "ORDER BY p.paymentDate DESC")
+    Page<FeePayment> search(@Param("search") String search, Pageable pageable);
+
+    List<FeePayment> findByInvoiceId(Long invoiceId);
+    
+    List<FeePayment> findByStudentId(Long studentId);
+
+    @Query("SELECT DATE(p.paymentDate), SUM(p.amount), COUNT(p) FROM FeePayment p " +
+           "WHERE p.paymentDate BETWEEN :startDate AND :endDate AND p.status = :status " +
+           "GROUP BY DATE(p.paymentDate) ORDER BY DATE(p.paymentDate)")
+    List<Object[]> getDailyCollection(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, @Param("status") FeePayment.PaymentStatus status);
 }
