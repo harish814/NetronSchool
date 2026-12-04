@@ -92,7 +92,7 @@ public class FeeService {
         payment.setInvoice(invoice);
         payment.setStudent(invoice.getStudent());
         payment.setPaymentDate(LocalDate.now());
-        payment.setStatus(FeePayment.Status.COMPLETED);
+        payment.setStatus(FeePayment.PaymentStatus.COMPLETED);
 
         FeePayment savedPayment = paymentRepository.save(payment);
 
@@ -134,9 +134,15 @@ public class FeeService {
     // Collection Report
     @Transactional(readOnly = true)
     public CollectionReport getCollectionReport(LocalDate startDate, LocalDate endDate) {
-        BigDecimal totalCollected = paymentRepository.getTotalCollected(startDate, endDate);
-        Long transactionCount = paymentRepository.getTransactionCount(startDate, endDate);
-        List<Object[]> byMode = paymentRepository.getCollectionByMode(startDate, endDate);
+        BigDecimal totalCollected = paymentRepository.getTotalCollected(startDate, endDate, FeePayment.PaymentStatus.COMPLETED);
+        List<Object[]> byMode = paymentRepository.getCollectionByMode(startDate, endDate, FeePayment.PaymentStatus.COMPLETED);
+        
+        // Calculate transaction count by summing up counts from byMode
+        Long transactionCount = byMode.stream()
+            .map(row -> (Long) row[2])
+            .reduce(0L, Long::sum);
+
+        // Get daily collection data
         List<Object[]> daily = paymentRepository.getDailyCollection(startDate, endDate);
 
         return new CollectionReport(
