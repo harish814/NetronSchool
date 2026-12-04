@@ -50,8 +50,8 @@ public class QuestionPaper {
     private Teacher teacher;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "class_id", nullable = false)
-    private SchoolClass schoolClass;
+    @JoinColumn(name = "clazz_id", nullable = false)
+    private SchoolClazz schoolClazz;
 
     @OneToMany(mappedBy = "questionPaper", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

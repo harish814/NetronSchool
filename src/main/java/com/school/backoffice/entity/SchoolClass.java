@@ -11,17 +11,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "classes")
+@Table(name = "clazzes")
 @EntityListeners(AuditingEntityListener.class)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class SchoolClass {
+public class SchoolClazz {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long schoolClassId;
+    private Long schoolClazzId;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -46,11 +46,11 @@ public class SchoolClass {
     @JoinColumn(name = "teacher_id")
     private Teacher teacher;
 
-    @OneToMany(mappedBy = "schoolClass", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schoolClazz", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<Enrollment> enrollments = new HashSet<>();
 
-    @OneToMany(mappedBy = "schoolClass", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "schoolClazz", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private Set<QuestionPaper> questionPapers = new HashSet<>();
 

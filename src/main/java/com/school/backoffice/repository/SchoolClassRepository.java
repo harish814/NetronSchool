@@ -1,6 +1,6 @@
 package com.school.backoffice.repository;
 
-import com.school.backoffice.entity.SchoolClass;
+import com.school.backoffice.entity.SchoolClazz;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,21 +10,21 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SchoolClassRepository extends JpaRepository<SchoolClass, Long> {
+public interface SchoolClazzRepository extends JpaRepository<SchoolClazz, Long> {
 
-    Optional<SchoolClass> findByCode(String code);
+    Optional<SchoolClazz> findByCode(String code);
     
     boolean existsByCode(String code);
     
-    List<SchoolClass> findByStatus(SchoolClass.ClassStatus status);
+    List<SchoolClazz> findByStatus(SchoolClazz.ClassStatus status);
     
-    List<SchoolClass> findByAcademicYear(String academicYear);
+    List<SchoolClazz> findByAcademicYear(String academicYear);
     
-    List<SchoolClass> findByTeacherTeacherId(Long teacherId);
+    List<SchoolClazz> findByTeacherTeacherId(Long teacherId);
 
-    @Query("SELECT c FROM SchoolClass c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) " +
+    @Query("SELECT c FROM SchoolClazz c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) " +
            "OR LOWER(c.code) LIKE LOWER(CONCAT('%', :name, '%'))")
-    List<SchoolClass> searchByNameOrCode(@Param("name") String name);
+    List<SchoolClazz> searchByNameOrCode(@Param("name") String name);
     
     long countByTeacherTeacherId(Long teacherId);
 }
