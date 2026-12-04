@@ -1,0 +1,27 @@
+package com.school.backoffice.repository;
+
+import com.school.backoffice.entity.Teacher;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface TeacherRepository extends JpaRepository<Teacher, Long> {
+
+    Optional<Teacher> findByEmail(String email);
+    
+    Optional<Teacher> findByEmployeeId(String employeeId);
+    
+    List<Teacher> findByStatus(Teacher.TeacherStatus status);
+    
+    @Query("SELECT t FROM Teacher t WHERE LOWER(t.firstName) LIKE LOWER(CONCAT('%', :name, '%')) " +
+           "OR LOWER(t.lastName) LIKE LOWER(CONCAT('%', :name, '%')) " +
+           "OR LOWER(t.email) LIKE LOWER(CONCAT('%', :name, '%'))")
+    List<Teacher> searchByNameOrEmail(@Param("name") String name);
+    
+    List<Teacher> findBySubjectsContaining(String subject);
+}
