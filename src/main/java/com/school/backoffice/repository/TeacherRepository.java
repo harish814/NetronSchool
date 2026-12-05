@@ -31,10 +31,12 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long> {
     List<Teacher> findBySubjectsContaining(String subject);
     
     // Question Paper related queries
-    List<QuestionPaper> findByTeacherId(Long teacherId);
+    @Query("SELECT qp FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId")
+    List<QuestionPaper> findByTeacherId(@Param("teacherId") Long teacherId);
     
     @Query("SELECT qp FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId AND qp.status = :status")
     List<QuestionPaper> findByTeacherIdAndStatus(@Param("teacherId") Long teacherId, @Param("status") QuestionPaper.QuestionPaperStatus status);
-    
-    long countByTeacherId(Long teacherId);
+
+    @Query("SELECT count(qp) FROM QuestionPaper qp WHERE qp.teacher.id = :teacherId")
+    long countByTeacherId(@Param("teacherId") Long teacherId);
 }
